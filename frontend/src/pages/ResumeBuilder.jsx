@@ -251,15 +251,17 @@ export const ResumeBuilder = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Resume Builder</h1>
-          <p className="text-gray-600">Create an ATS-friendly resume with live preview</p>
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold text-gray-900 mb-6">Resume Builder</h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            Create an ATS-friendly resume with live preview and download as PDF
+          </p>
           
           {/* Save status indicator */}
-          <div className="mt-3 text-sm">
+          <div className="mt-4 text-sm">
             {saveStatus === 'saving' && <span className="text-blue-600">💾 Saving draft...</span>}
             {saveStatus === 'saved' && <span className="text-green-600">✓ Draft saved</span>}
             {saveStatus === 'error' && <span className="text-red-600">⚠ Save failed</span>}
@@ -278,12 +280,13 @@ export const ResumeBuilder = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Form Section */}
           <div className="space-y-6">
             {/* Template selector */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Template</h2>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Choose Template</h2>
+              <p className="text-sm text-gray-600 mb-4">Select a template style for your resume</p>
               <div className="flex gap-4">
                 <button
                   onClick={() => setTemplate('minimal')}
@@ -310,7 +313,7 @@ export const ResumeBuilder = () => {
 
             {/* Personal Information */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Personal Information</h2>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Personal Information</h2>
               <div className="space-y-4">
                 <Input
                   label="Full Name *"
@@ -369,7 +372,8 @@ export const ResumeBuilder = () => {
 
             {/* Professional Summary */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Professional Summary</h2>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Professional Summary</h2>
+              <p className="text-sm text-gray-600 mb-4">Brief overview of your professional background (optional)</p>
               <Textarea
                 label="Summary"
                 id="summary"
@@ -382,8 +386,8 @@ export const ResumeBuilder = () => {
 
             {/* Experience */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-900">Experience</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">Experience</h2>
                 <Button
                   onClick={addExperience}
                   className="text-sm"
@@ -472,8 +476,8 @@ export const ResumeBuilder = () => {
 
             {/* Education */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-900">Education</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">Education</h2>
                 <Button
                   onClick={addEducation}
                   className="text-sm"
@@ -544,7 +548,8 @@ export const ResumeBuilder = () => {
 
             {/* Skills */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Skills</h2>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Skills</h2>
+              <p className="text-sm text-gray-600 mb-4">List your technical and professional skills</p>
               <Textarea
                 label="Skills (comma-separated)"
                 id="skills"
@@ -557,8 +562,8 @@ export const ResumeBuilder = () => {
 
             {/* Projects */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-900">Projects</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">Projects</h2>
                 <Button
                   onClick={addProject}
                   className="text-sm"
@@ -621,8 +626,8 @@ export const ResumeBuilder = () => {
 
             {/* Certifications */}
             <div className="bg-white rounded-lg shadow-md p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-semibold text-gray-900">Certifications</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold text-gray-900">Certifications</h2>
                 <Button
                   onClick={addCertification}
                   className="text-sm"
@@ -710,10 +715,13 @@ export const ResumeBuilder = () => {
           </div>
 
           {/* Preview Section */}
-          <div className="lg:sticky lg:top-8 lg:self-start">
+          <div className="lg:sticky lg:top-24 lg:self-start">
             <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Live Preview</h2>
-              <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+              <h2 className="text-2xl font-semibold text-gray-900 mb-6">Live Preview</h2>
+              <p className="text-sm text-gray-600 mb-4">
+                Your resume updates in real-time as you type
+              </p>
+              <div className="overflow-auto border border-gray-200 rounded" style={{ maxHeight: 'calc(100vh - 280px)' }}>
                 <ResumePreview ref={previewRef} data={resumeData} template={template} />
               </div>
             </div>

@@ -12,6 +12,7 @@ export const Navbar = () => {
     { path: '/projects', label: 'Projects' },
     { path: '/blog', label: 'Blog' },
     { path: '/careers', label: 'Careers' },
+    { path: '/resume-builder', label: 'Resume Builder' },
     { path: '/contact', label: 'Contact' },
   ];
 

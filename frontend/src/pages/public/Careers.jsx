@@ -278,7 +278,7 @@ export const Careers = () => {
             />
             {!hasBuilderData && (
               <p className="text-xs text-gray-500 mt-1">
-                Or <a href="/resume-builder" className="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">create one using our Resume Builder</a>
+                Or <a href="/resume-builder" className="text-primary-600 hover:underline">create one using our Resume Builder</a>
               </p>
             )}
           </div>
