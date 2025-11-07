@@ -251,22 +251,20 @@ export const ResumeBuilder = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <main className="max-w-7xl mx-auto px-6 py-10">
+    <div className="py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Resume Builder</h1>
-            {/* Save status indicator */}
-            <div className="text-sm">
-              {saveStatus === 'saving' && <span className="text-blue-600">💾 Saving...</span>}
-              {saveStatus === 'saved' && <span className="text-green-600">✓ Saved</span>}
-              {saveStatus === 'error' && <span className="text-red-600">⚠ Failed</span>}
-            </div>
-          </div>
-          <p className="text-gray-600">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold text-gray-900 mb-6">Resume Builder</h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Create an ATS-friendly resume with live preview and download as PDF
           </p>
+          {/* Save status indicator */}
+          <div className="mt-4 text-sm">
+            {saveStatus === 'saving' && <span className="text-blue-600">💾 Saving draft...</span>}
+            {saveStatus === 'saved' && <span className="text-green-600">✓ Draft saved</span>}
+            {saveStatus === 'error' && <span className="text-red-600">⚠ Save failed</span>}
+          </div>
         </div>
 
         {/* Validation errors */}
@@ -730,16 +728,16 @@ export const ResumeBuilder = () => {
             </div>
           </aside>
         </div>
-      </main>
 
-      {/* Toast */}
-      {toast && (
-        <Toast
-          type={toast.type}
-          message={toast.message}
-          onClose={() => setToast(null)}
-        />
-      )}
+        {/* Toast */}
+        {toast && (
+          <Toast
+            type={toast.type}
+            message={toast.message}
+            onClose={() => setToast(null)}
+          />
+        )}
+      </div>
     </div>
   );
 };
