@@ -11,13 +11,8 @@ const ResumePreview = forwardRef(({ data, template = 'minimal' }, ref) => {
   return (
     <div
       ref={ref}
-      className="resume-preview"
+      className="resume-preview bg-white"
       dangerouslySetInnerHTML={{ __html: html }}
-      style={{
-        backgroundColor: 'white',
-        minHeight: '11in',
-        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-      }}
     />
   );
 });
