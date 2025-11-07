@@ -104,7 +104,9 @@ export const generateAIText = async (req, res, next) => {
     console.error('[Admin AI] Generation failed:', error.message);
     res.status(500).json({ 
       ok: false, 
-      error: error.message || 'AI text generation failed. Please check server logs.' 
+      error: error.message || 'AI text generation failed',
+      code: error.code || 'AI_ERROR',
+      hint: error.hint || 'Check AI service configuration'
     });
   }
 };
@@ -299,9 +301,15 @@ export const getAnalyticsSummary = async (req, res, next) => {
       Contact.countDocuments(),
     ]);
 
-    // Generate AI summary
-    const prompt = `Generate a one-paragraph analytics summary for a company website with ${totalViews} page views, ${totalApplications} job applications, and ${totalContacts} contact submissions.`;
-    const aiNarrative = await generateText(prompt);
+    // Generate AI summary (with fallback)
+    let aiNarrative = '';
+    try {
+      const prompt = `Generate a one-paragraph analytics summary for a company website with ${totalViews} page views, ${totalApplications} job applications, and ${totalContacts} contact submissions.`;
+      aiNarrative = await generateText(prompt);
+    } catch (aiError) {
+      console.error('[Analytics] AI narrative generation failed:', aiError.message);
+      aiNarrative = `Analytics Summary: Your website has recorded ${totalViews} page views, ${recentApplications} job applications, and ${recentContacts} contact submissions.`;
+    }
 
     res.json({
       counts: {

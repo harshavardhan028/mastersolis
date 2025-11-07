@@ -39,7 +39,7 @@ This README contains complete documentation. For a streamlined first-time setup,
 - **Blog** - Posts with AI summarization button
 - **Careers** - Job listings with smart application system & resume scoring
 - **Contact** - Form with AI auto-reply emails (real SMTP delivery)
-- **AI Chatbot** - Floating assistant on all pages (powered by Google Gemini)
+- **AI Chatbot** - Floating assistant on all pages (powered by Cohere)
 
 ### Admin Dashboard (JWT-protected)
 - **Analytics** - Visitor counts, submissions, AI-generated narrative
@@ -57,14 +57,14 @@ This README contains complete documentation. For a streamlined first-time setup,
 - **AI Suggestions** - Mock skill recommendations
 
 ### AI Integration (REQUIRED)
-- **Powered by Google Gemini API**
-- **Endpoint:** `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
-- Requires valid GOOGLE_API_KEY (get FREE at https://makersuite.google.com/app/apikey)
-- Requires GOOGLE_MODEL configuration (default: `gemini-1.5-flash`)
+- **Powered by Cohere Generate API**
+- **Endpoint:** `https://api.cohere.ai/v1/generate`
+- Requires valid COHERE_API_KEY (get FREE at https://dashboard.cohere.com/api-keys)
+- Requires COHERE_MODEL configuration (default: `command-r-plus`)
 - No mock mode - server will not start without AI configured
 - Used for: descriptions, summaries, testimonials, emails, analytics, chatbot
 - Rate limited: 10 req/min for admin, 5 req/min for chatbot
-- Auto-retry on transient errors (429, 500, 502, 503)
+- Auto-retry on transient errors (429, 502, 503)
 
 ## 🛠 Tech Stack
 
@@ -91,7 +91,7 @@ Before you begin, ensure you have:
 - **MongoDB** (v6 or higher) - [Download](https://www.mongodb.com/try/download/community)
   - Or use MongoDB Atlas (cloud)
 - **npm** or **yarn** package manager
-- **Google API Key** - [Get it FREE here](https://makersuite.google.com/app/apikey) (REQUIRED)
+- **Cohere API Key** - [Get it FREE here](https://dashboard.cohere.com/api-keys) (REQUIRED)
 - **SMTP Credentials** - [Free test account](https://ethereal.email/) (REQUIRED)
 
 ## 🚀 Quick Start
@@ -115,10 +115,10 @@ npm install
 
 **Important:** The application requires valid API keys before it will start.
 
-1. **Get Google API Key (FREE):**
-   - Visit https://makersuite.google.com/app/apikey
+1. **Get Cohere API Key (FREE):**
+   - Visit https://dashboard.cohere.com/api-keys
    - Click "Create API Key"
-   - Copy the API key (starts with `AIza`)
+   - Copy the API key
 
 2. **Get SMTP Credentials (Free):**
    - Visit https://ethereal.email/create
@@ -145,9 +145,9 @@ SMTP_PORT=587
 SMTP_USER=your_ethereal_user@ethereal.email
 SMTP_PASS=your_ethereal_password
 
-# Google Gemini API (REQUIRED - Get FREE at https://makersuite.google.com/app/apikey)
-GOOGLE_API_KEY=AIzaSyDbhqGhTm5RtuPWm8pBY4ATqTgMYAuLpK4
-GOOGLE_MODEL=gemini-1.5-flash
+# Cohere AI API (REQUIRED - Get FREE at https://dashboard.cohere.com/api-keys)
+COHERE_API_KEY=your-cohere-api-key-here
+COHERE_MODEL=command-r-plus
 
 # ⚠️ Server will fail to start if any of the above are missing
 ```
@@ -279,7 +279,7 @@ The application requires a valid AI API key to function.
 1. Get an API key from OpenAI: https://platform.openai.com/api-keys
 2. Add to `backend/.env`: `AI_API_KEY=sk-your-key-here`
 3. The default implementation uses OpenAI's GPT-3.5-turbo
-4. To use a different provider (Gemini, Bedrock), update `backend/src/utils/aiText.js`
+4. To use a different provider (OpenAI, Anthropic), update `backend/src/utils/aiText.js`
 
 **The server will not start without a valid AI_API_KEY.**
 

@@ -2,7 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import { config } from '../config/env.js';
 import nodemailer from 'nodemailer';
-import { getAIStatus, validateGeminiAPI } from '../utils/aiText.js';
+import { getAIStatus, validateCohereAPI } from '../utils/aiText.js';
 
 const router = express.Router();
 
@@ -57,31 +57,31 @@ router.get('/', async (req, res) => {
     health.status = 'degraded';
   }
 
-  // Check AI service with actual Google Gemini API call
+  // Check AI service with actual Cohere API call
   try {
     const aiStatus = getAIStatus();
     
     if (aiStatus.working === true) {
       health.services.ai.status = 'ok';
-      health.services.ai.message = 'Google Gemini API verified and working';
+      health.services.ai.message = 'Cohere API verified and working';
     } else if (aiStatus.working === false) {
       health.services.ai.status = 'fail';
-      health.services.ai.message = `Google Gemini API error: ${aiStatus.lastError}`;
+      health.services.ai.message = `Cohere API error: ${aiStatus.lastError}`;
       health.services.ai.details = {
         code: aiStatus.lastError,
-        hint: aiStatus.lastError === 'GOOGLE_403' 
-          ? 'Ensure your API key has Generative Language API enabled at https://console.cloud.google.com/apis/'
-          : aiStatus.lastError === 'GOOGLE_401'
-          ? 'Verify your GOOGLE_API_KEY is correct at https://makersuite.google.com/app/apikey'
-          : 'Check your GOOGLE_API_KEY and GOOGLE_MODEL configuration',
+        hint: aiStatus.lastError === 'COHERE_AUTH' 
+          ? 'Verify your COHERE_API_KEY at https://dashboard.cohere.com/api-keys'
+          : aiStatus.lastError === 'COHERE_404'
+          ? 'Set COHERE_MODEL to a valid model like command-r-plus'
+          : 'Check your COHERE_API_KEY and COHERE_MODEL configuration',
       };
       health.status = 'degraded';
     } else {
       // Not yet validated - try now
-      const validation = await validateGeminiAPI();
+      const validation = await validateCohereAPI();
       if (validation.ok) {
         health.services.ai.status = 'ok';
-        health.services.ai.message = 'Google Gemini API validated successfully';
+        health.services.ai.message = 'Cohere API validated successfully';
       } else {
         health.services.ai.status = 'fail';
         health.services.ai.message = validation.message;

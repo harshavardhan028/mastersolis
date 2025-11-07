@@ -12,6 +12,6 @@ export const config = {
     user: process.env.SMTP_USER || '',
     pass: process.env.SMTP_PASS || '',
   },
-  googleApiKey: process.env.GOOGLE_API_KEY || '',
-  googleModel: process.env.GOOGLE_MODEL || 'gemini-1.5-flash',
+  cohereApiKey: process.env.COHERE_API_KEY || '',
+  cohereModel: process.env.COHERE_MODEL || 'command-r-plus',
 };

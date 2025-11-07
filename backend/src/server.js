@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { config } from './config/env.js';
-import { validateGeminiAPI } from './utils/aiText.js';
+import { validateCohereAPI } from './utils/aiText.js';
 
 /**
  * Validate all required environment variables before startup
@@ -13,8 +13,8 @@ const validateEnvironment = () => {
   const required = {
     'MONGO_URI': process.env.MONGO_URI,
     'JWT_SECRET': process.env.JWT_SECRET,
-    'GOOGLE_API_KEY': process.env.GOOGLE_API_KEY,
-    'GOOGLE_MODEL': process.env.GOOGLE_MODEL,
+    'COHERE_API_KEY': process.env.COHERE_API_KEY,
+    'COHERE_MODEL': process.env.COHERE_MODEL,
     'SMTP_HOST': process.env.SMTP_HOST,
     'SMTP_PORT': process.env.SMTP_PORT,
     'SMTP_USER': process.env.SMTP_USER,
@@ -31,14 +31,14 @@ const validateEnvironment = () => {
     console.error('\n📝 Required configuration:');
     console.error('   - MONGO_URI: MongoDB connection string');
     console.error('   - JWT_SECRET: Secret key for JWT tokens');
-    console.error('   - GOOGLE_API_KEY: Google API key for Gemini AI features');
-    console.error('   - GOOGLE_MODEL: Google Gemini model (e.g., gemini-1.5-flash)');
+    console.error('   - COHERE_API_KEY: Cohere API key for AI features');
+    console.error('   - COHERE_MODEL: Cohere model (e.g., command-r-plus)');
     console.error('   - SMTP_HOST: SMTP server hostname (e.g., smtp.ethereal.email)');
     console.error('   - SMTP_PORT: SMTP server port (e.g., 587)');
     console.error('   - SMTP_USER: SMTP username');
     console.error('   - SMTP_PASS: SMTP password');
     console.error('\n💡 Get free SMTP credentials at: https://ethereal.email/');
-    console.error('💡 Get Google API key at: https://makersuite.google.com/app/apikey\n');
+    console.error('💡 Get Cohere API key at: https://dashboard.cohere.com/api-keys\n');
     process.exit(1);
   }
 
@@ -75,19 +75,19 @@ const startServer = async () => {
       });
     });
 
-    // Validate Google Gemini API (non-blocking - server starts regardless)
-    console.log('\n🤖 Validating Google Gemini API...');
-    const geminiValidation = await validateGeminiAPI();
-    if (geminiValidation.ok) {
-      console.log('✅ Google Gemini API validated successfully');
+    // Validate Cohere API (non-blocking - server starts regardless)
+    console.log('\n🤖 Validating Cohere API...');
+    const cohereValidation = await validateCohereAPI();
+    if (cohereValidation.ok) {
+      console.log('✅ Cohere API validated successfully');
     } else {
-      console.error('\n⚠️  WARNING: Google Gemini API validation failed');
-      console.error(`Code: ${geminiValidation.code}`);
-      console.error(`Message: ${geminiValidation.message}`);
-      console.error(`Hint: ${geminiValidation.hint}`);
+      console.error('\n⚠️  WARNING: Cohere API validation failed');
+      console.error(`Code: ${cohereValidation.code}`);
+      console.error(`Message: ${cohereValidation.message}`);
+      console.error(`Hint: ${cohereValidation.hint}`);
       console.error('\n👉 AI features will return errors until this is fixed.');
-      console.error('👉 Check your GOOGLE_API_KEY and GOOGLE_MODEL configuration.');
-      console.error('👉 Get API key at: https://makersuite.google.com/app/apikey\n');
+      console.error('👉 Check your COHERE_API_KEY and COHERE_MODEL configuration.');
+      console.error('👉 Get API key at: https://dashboard.cohere.com/api-keys\n');
     }
 
     // Start server
