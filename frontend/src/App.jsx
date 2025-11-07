@@ -15,6 +15,7 @@ import { BlogDetail } from './pages/public/BlogDetail';
 import { Careers } from './pages/public/Careers';
 import { Contact } from './pages/public/Contact';
 import { ResumeBuilder } from './pages/ResumeBuilder';
+import { AnimationTest } from './pages/AnimationTest';
 
 // Admin Pages
 import { AdminLogin } from './pages/admin/Login';
@@ -73,6 +74,7 @@ function App() {
           <Route path="/careers" element={<Careers />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/resume-builder" element={<ResumeBuilder />} />
+          <Route path="/animation-test" element={<AnimationTest />} />
         </Route>
 
         {/* Admin Login (no layout) */}
