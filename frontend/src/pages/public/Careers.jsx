@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
 import { publicApi, analytics } from '../../lib/api';
+import { loadFromLocalStorage, generateHTML, generatePDFBlob } from '../../lib/resumeUtils';
+import ResumePreview from '../../components/resume/ResumePreview';
 
 export const Careers = () => {
   const [jobs, setJobs] = useState([]);
@@ -18,9 +20,20 @@ export const Careers = () => {
   });
   const [resumeFile, setResumeFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [useGeneratedResume, setUseGeneratedResume] = useState(false);
+  const [hasBuilderData, setHasBuilderData] = useState(false);
+  const [generatingPDF, setGeneratingPDF] = useState(false);
+  
+  const hiddenPreviewRef = useRef(null);
 
   useEffect(() => {
     analytics.trackEvent('page_view', '/careers');
+    
+    // Check if resume builder data exists
+    const builderData = loadFromLocalStorage();
+    if (builderData && builderData.personal.name && builderData.personal.email) {
+      setHasBuilderData(true);
+    }
     
     publicApi.getJobs()
       .then(res => {
@@ -54,7 +67,39 @@ export const Careers = () => {
     data.append('jobId', selectedJob._id);
     data.append('name', formData.name);
     data.append('email', formData.email);
-    if (resumeFile) {
+    
+    // Handle resume attachment
+    if (useGeneratedResume && hasBuilderData) {
+      try {
+        setGeneratingPDF(true);
+        const builderData = loadFromLocalStorage();
+        
+        // Create a temporary preview element
+        const tempDiv = document.createElement('div');
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.left = '-9999px';
+        tempDiv.innerHTML = generateHTML(builderData, 'minimal');
+        document.body.appendChild(tempDiv);
+        
+        // Generate PDF blob
+        const result = await generatePDFBlob(tempDiv);
+        document.body.removeChild(tempDiv);
+        
+        if (result.success && result.blob) {
+          data.append('resume', result.blob, `${builderData.personal.name.replace(/\s+/g, '_')}_Resume.pdf`);
+        } else {
+          throw new Error(result.error || 'PDF generation failed');
+        }
+      } catch (pdfError) {
+        console.error('PDF generation error:', pdfError);
+        setToast({ type: 'error', message: 'Failed to generate resume PDF. Please upload a file instead.' });
+        setSubmitting(false);
+        setGeneratingPDF(false);
+        return;
+      } finally {
+        setGeneratingPDF(false);
+      }
+    } else if (resumeFile) {
       data.append('resume', resumeFile);
     }
 
@@ -195,16 +240,47 @@ export const Careers = () => {
             required
           />
 
+          {/* Resume Builder Option */}
+          {hasBuilderData && (
+            <div className="mb-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useGeneratedResume}
+                  onChange={(e) => {
+                    setUseGeneratedResume(e.target.checked);
+                    if (e.target.checked) {
+                      setResumeFile(null);
+                    }
+                  }}
+                  className="rounded border-gray-300"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Use resume from Resume Builder
+                </span>
+              </label>
+              <p className="text-xs text-gray-500 mt-1 ml-6">
+                Your saved resume will be automatically attached
+              </p>
+            </div>
+          )}
+
           <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Resume (PDF, DOC, DOCX, TXT)
+              {useGeneratedResume ? 'Or upload a different resume' : 'Resume (PDF, DOC, DOCX, TXT)'}
             </label>
             <input
               type="file"
               onChange={handleFileChange}
               accept=".pdf,.doc,.docx,.txt"
               className="w-full"
+              disabled={useGeneratedResume}
             />
+            {!hasBuilderData && (
+              <p className="text-xs text-gray-500 mt-1">
+                Or <a href="/resume-builder" className="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">create one using our Resume Builder</a>
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3 justify-end">
@@ -215,8 +291,8 @@ export const Careers = () => {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Submit Application'}
+            <Button type="submit" disabled={submitting || generatingPDF}>
+              {generatingPDF ? 'Generating PDF...' : submitting ? 'Submitting...' : 'Submit Application'}
             </Button>
           </div>
         </form>
