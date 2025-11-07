@@ -225,14 +225,8 @@ export const getMotion = (motionVariant) => {
 };
 
 // Utility: Conditional animation wrapper
-export const withMotion = (Component, motionProps) => {
-  return (props) => {
-    if (prefersReducedMotion()) {
-      return <Component {...props} />;
-    }
-    return <Component {...props} {...motionProps} />;
-  };
-};
+// Note: This should be used in component files, not as a HOC
+export const shouldAnimate = () => !prefersReducedMotion();
 
 export default {
   DURATION,
