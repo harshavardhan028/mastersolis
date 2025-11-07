@@ -494,9 +494,14 @@ export const ResumeBuilder = () => {
                   + Add Education
                 </Button>
               </div>
-              <div className="space-y-6">
+              <AnimatePresence mode="popLayout">
               {resumeData.education.map((edu, idx) => (
-                <div key={edu.id}>
+                <motion.div
+                  key={edu.id}
+                  {...listItem}
+                  layout
+                  className="space-y-3 overflow-hidden"
+                >
                   <div className="flex justify-between items-center mb-3">
                     <h3 className="font-semibold text-gray-700">Entry {idx + 1}</h3>
                     <button
@@ -546,12 +551,12 @@ export const ResumeBuilder = () => {
                       />
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
               {resumeData.education.length === 0 && (
                 <p className="text-gray-500 text-sm">No education added yet. Click "Add Education" to start.</p>
               )}
-              </div>
               </div>
 
               {/* Skills */}
@@ -580,9 +585,14 @@ export const ResumeBuilder = () => {
                   + Add Project
                 </Button>
               </div>
-              <div className="space-y-6">
+              <AnimatePresence mode="popLayout">
                 {resumeData.projects.map((proj, idx) => (
-                  <div key={proj.id} className="border border-gray-200 rounded-lg p-4">
+                  <motion.div
+                    key={proj.id}
+                    {...listItem}
+                    layout
+                    className="border border-gray-200 rounded-lg p-4 overflow-hidden"
+                  >
                     <div className="flex justify-between items-center mb-3">
                       <h3 className="font-semibold text-gray-700">Project {idx + 1}</h3>
                       <button
@@ -624,12 +634,12 @@ export const ResumeBuilder = () => {
                         placeholder="Brief description of the project"
                       />
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
+              </AnimatePresence>
                 {resumeData.projects.length === 0 && (
                   <p className="text-gray-500 text-sm">No projects added yet. Click "Add Project" to start.</p>
                 )}
-              </div>
               </div>
 
               {/* Certifications */}
@@ -643,9 +653,14 @@ export const ResumeBuilder = () => {
                   + Add Certification
                 </Button>
               </div>
-              <div className="space-y-6">
+              <AnimatePresence mode="popLayout">
                 {resumeData.certifications.map((cert, idx) => (
-                  <div key={cert.id} className="border border-gray-200 rounded-lg p-4">
+                  <motion.div
+                    key={cert.id}
+                    {...listItem}
+                    layout
+                    className="border border-gray-200 rounded-lg p-4 overflow-hidden"
+                  >
                     <div className="flex justify-between items-center mb-3">
                       <h3 className="font-semibold text-gray-700">Certification {idx + 1}</h3>
                       <button
@@ -688,12 +703,12 @@ export const ResumeBuilder = () => {
                         />
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
+              </AnimatePresence>
                 {resumeData.certifications.length === 0 && (
                   <p className="text-gray-500 text-sm">No certifications added yet. Click "Add Certification" to start.</p>
                 )}
-              </div>
               </div>
 
               {/* Actions */}
