@@ -251,8 +251,8 @@ export const ResumeBuilder = () => {
   };
 
   return (
-    <div className="m-0 p-0 leading-relaxed" style={{ fontFamily: 'Arial, sans-serif' }}>
-      <div className="mx-auto" style={{ margin: '0 auto', padding: '0px' }}>
+    <div className="m-0 leading-relaxed" style={{ fontFamily: 'Arial, sans-serif', margin: '0 auto', lineHeight: '1.6', color: '#333' }}>
+      <div>
         {/* Header */}
         <div className="text-center">
           <h1 className="text-5xl font-bold text-gray-900">Resume Builder</h1>
