@@ -5,6 +5,9 @@
 @layer base {
   body {
     @apply bg-white text-gray-900;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 }
 

@@ -251,38 +251,39 @@ export const ResumeBuilder = () => {
   };
 
   return (
-    <div className="m-0 leading-relaxed" style={{ fontFamily: 'Arial, sans-serif', margin: '0 auto', lineHeight: '1.6', color: '#333' }}>
-      <div>
+    <div className="min-h-screen bg-gray-50">
+      <main className="w-full max-w-none px-0 mx-auto">
         {/* Header */}
-        <div className="text-center">
-          <h1 className="text-5xl font-bold text-gray-900">Resume Builder</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+        <header className="text-center py-10">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900">Resume Builder</h1>
+          <p className="mt-3 text-lg text-slate-600">
             Create an ATS-friendly resume with live preview and download as PDF
           </p>
           {/* Save status indicator */}
-          <div className="text-sm">
+          <div className="mt-2 text-sm">
             {saveStatus === 'saving' && <span className="text-blue-600">💾 Saving draft...</span>}
             {saveStatus === 'saved' && <span className="text-green-600">✓ Draft saved</span>}
             {saveStatus === 'error' && <span className="text-red-600">⚠ Save failed</span>}
           </div>
-        </div>
+        </header>
 
-        {/* Validation errors */}
-        {validationErrors.length > 0 && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-            <h3 className="font-semibold text-red-900 mb-2">Please fix the following errors:</h3>
-            <ul className="list-disc list-inside text-red-700 text-sm">
-              {validationErrors.map((err, idx) => (
-                <li key={idx}>{err}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <section className="max-w-7xl mx-auto px-6 pb-12">
+          {/* Validation errors */}
+          {validationErrors.length > 0 && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <h3 className="font-semibold text-red-900 mb-2">Please fix the following errors:</h3>
+              <ul className="list-disc list-inside text-red-700 text-sm">
+                {validationErrors.map((err, idx) => (
+                  <li key={idx}>{err}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Form Section */}
-          <section className="lg:col-span-8">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Form Section */}
+            <div className="lg:col-span-8">
+              <div className="bg-white border border-gray-100 shadow-sm rounded-2xl p-8 space-y-6">
               {/* Template selector */}
               <div>
                 <h2 className="text-lg font-medium text-gray-900 mb-4">Choose Template</h2>
@@ -712,32 +713,33 @@ export const ResumeBuilder = () => {
                 Draft auto-saves every 12 seconds and on page unload.
               </p>
               </div>
-            </div>
-          </section>
-
-          {/* Preview Section */}
-          <aside className="lg:col-span-4">
-            <div className="bg-white rounded-2xl shadow-inner border border-gray-100 p-6 sticky top-24" style={{ minHeight: '60vh' }}>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-gray-900">Live Preview</h3>
-                <span className="text-xs text-gray-500">Updates in real-time</span>
-              </div>
-              <div className="overflow-auto" style={{ maxHeight: '68vh' }}>
-                <ResumePreview ref={previewRef} data={resumeData} template={template} />
               </div>
             </div>
-          </aside>
-        </div>
 
-        {/* Toast */}
-        {toast && (
-          <Toast
-            type={toast.type}
-            message={toast.message}
-            onClose={() => setToast(null)}
-          />
-        )}
-      </div>
+            {/* Preview Section */}
+            <aside className="lg:col-span-4">
+              <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 sticky top-24" style={{ minHeight: '68vh' }}>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-medium text-slate-800">Live Preview</h3>
+                  <span className="text-xs text-slate-500">Updates in real-time</span>
+                </div>
+                <div className="overflow-auto" style={{ maxHeight: '70vh' }}>
+                  <ResumePreview ref={previewRef} data={resumeData} template={template} />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      {/* Toast */}
+      {toast && (
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 };

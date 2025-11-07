@@ -174,7 +174,7 @@ export const generateMinimalHTML = (data) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(personal.name)} - Resume</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; color: #333; }
+    body { font-family: Arial, sans-serif; margin: 0 auto; line-height: 1.6; color: #333; }
     h1 { font-size: 28px; margin: 0 0 5px 0; color: #000; }
     h2 { font-size: 18px; margin: 20px 0 10px 0; border-bottom: 2px solid #333; padding-bottom: 5px; color: #000; }
     h3 { font-size: 16px; margin: 10px 0 5px 0; color: #000; }
@@ -303,7 +303,7 @@ export const generateProfessionalHTML = (data) => {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(personal.name)} - Resume</title>
   <style>
-    body { font-family: 'Georgia', serif; max-width: 800px; margin: 0 auto; padding: 30px; line-height: 1.7; color: #2c3e50; }
+    body { font-family: 'Georgia', serif; margin: 0 auto; line-height: 1.7; color: #2c3e50; }
     h1 { font-size: 32px; margin: 0 0 10px 0; color: #1a252f; letter-spacing: 1px; }
     h2 { font-size: 20px; margin: 25px 0 12px 0; border-bottom: 3px solid #3498db; padding-bottom: 8px; color: #1a252f; text-transform: uppercase; letter-spacing: 0.5px; }
     h3 { font-size: 17px; margin: 12px 0 6px 0; color: #1a252f; }
