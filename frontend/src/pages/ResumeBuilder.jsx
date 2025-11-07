@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
 import { Toast } from '../components/ui/Toast';
 import ResumePreview from '../components/resume/ResumePreview';
+import { listItem, MOTION } from '../lib/motion';
 import {
   createEmptyResume,
   createExperienceEntry,
@@ -397,9 +399,14 @@ export const ResumeBuilder = () => {
                   + Add Experience
                 </Button>
               </div>
-              <div className="space-y-6">
+              <AnimatePresence mode="popLayout">
               {resumeData.experience.map((exp, idx) => (
-                <div key={exp.id}>
+                <motion.div
+                  key={exp.id}
+                  {...listItem}
+                  layout
+                  className="space-y-3 overflow-hidden"
+                >
                   <div className="flex justify-between items-center mb-3">
                     <h3 className="font-semibold text-gray-700">Entry {idx + 1}</h3>
                     <button
@@ -467,12 +474,12 @@ export const ResumeBuilder = () => {
                       placeholder="• Developed and maintained web applications&#10;• Led team of 5 engineers&#10;• Improved performance by 40%"
                     />
                   </div>
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
               {resumeData.experience.length === 0 && (
                 <p className="text-gray-500 text-sm">No experience added yet. Click "Add Experience" to start.</p>
               )}
-              </div>
               </div>
 
               {/* Education */}
