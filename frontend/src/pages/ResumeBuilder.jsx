@@ -251,16 +251,16 @@ export const ResumeBuilder = () => {
   };
 
   return (
-    <div className="py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div>
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-gray-900 mb-6">Resume Builder</h1>
+        <div className="text-center">
+          <h1 className="text-5xl font-bold text-gray-900">Resume Builder</h1>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Create an ATS-friendly resume with live preview and download as PDF
           </p>
           {/* Save status indicator */}
-          <div className="mt-4 text-sm">
+          <div className="text-sm">
             {saveStatus === 'saving' && <span className="text-blue-600">💾 Saving draft...</span>}
             {saveStatus === 'saved' && <span className="text-green-600">✓ Draft saved</span>}
             {saveStatus === 'error' && <span className="text-red-600">⚠ Save failed</span>}
@@ -269,7 +269,7 @@ export const ResumeBuilder = () => {
 
         {/* Validation errors */}
         {validationErrors.length > 0 && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+          <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
             <h3 className="font-semibold text-red-900 mb-2">Please fix the following errors:</h3>
             <ul className="list-disc list-inside text-red-700 text-sm">
               {validationErrors.map((err, idx) => (
@@ -279,7 +279,7 @@ export const ResumeBuilder = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Form Section */}
           <section className="lg:col-span-8">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-6">
