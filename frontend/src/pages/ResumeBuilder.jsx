@@ -716,10 +716,10 @@ export const ResumeBuilder = () => {
               <div className="flex flex-col gap-3">
                 <Button
                   onClick={handleDownloadPDF}
-                  disabled={pdfStatus === 'preparing'}
+                  loading={pdfStatus === 'preparing'}
+                  loadingText="Preparing PDF..."
                   className="w-full"
                 >
-                  {pdfStatus === 'preparing' && '⏳ Preparing PDF...'}
                   {pdfStatus === 'success' && '✓ PDF Downloaded!'}
                   {pdfStatus === 'error' && '⚠ Download Failed - Retry'}
                   {pdfStatus === 'idle' && '📥 Download PDF'}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
+import { CardLoader } from '../../components/ui/Loader';
 import { adminApi } from '../../lib/api';
 
 export const AdminDashboard = () => {
@@ -22,7 +23,7 @@ export const AdminDashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading...</div>
+        <CardLoader message="Loading dashboard analytics..." />
       </div>
     );
   }

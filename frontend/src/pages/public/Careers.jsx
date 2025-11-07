@@ -291,8 +291,12 @@ export const Careers = () => {
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitting || generatingPDF}>
-              {generatingPDF ? 'Generating PDF...' : submitting ? 'Submitting...' : 'Submit Application'}
+            <Button 
+              type="submit" 
+              loading={submitting || generatingPDF}
+              loadingText={generatingPDF ? 'Generating PDF...' : 'Submitting...'}
+            >
+              Submit Application
             </Button>
           </div>
         </form>

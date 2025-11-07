@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { adminApi } from '../../lib/api';
+import { CardLoader } from '../../components/ui/Loader';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { Toast } from '../../components/ui/Toast';
-import { adminApi } from '../../lib/api';
 
 export const AdminApplications = () => {
   const [applications, setApplications] = useState([]);
@@ -99,7 +100,7 @@ export const AdminApplications = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-xl">Loading...</div>
+        <CardLoader message="Loading applications..." />
       </div>
     );
   }

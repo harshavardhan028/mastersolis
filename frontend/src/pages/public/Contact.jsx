@@ -110,8 +110,13 @@ export const Contact = () => {
                 required
               />
 
-              <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? 'Sending...' : 'Send Message'}
+              <Button 
+                type="submit" 
+                loading={submitting}
+                loadingText="Sending..."
+                className="w-full"
+              >
+                Send Message
               </Button>
             </form>
           </div>
