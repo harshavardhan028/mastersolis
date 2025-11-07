@@ -68,8 +68,21 @@ export const Careers = () => {
           applicationId: response.data.id 
         });
         
-        const message = `Application submitted successfully! Your application ID: ${response.data.id}. Score: ${response.data.score}/100`;
+        // Build success message
+        let message = `Application submitted successfully! Your application ID: ${response.data.id}. Score: ${response.data.score}/100`;
+        
+        // Show email status
+        if (response.data.emailSent === false && response.data.emailError) {
+          message += ' (Note: Acknowledgement email could not be sent, but your application was saved.)';
+        }
+        
         setToast({ type: 'success', message });
+        
+        // Developer preview link (if Ethereal)
+        if (response.data.emailPreviewUrl && import.meta.env.DEV) {
+          console.log('📧 Email preview:', response.data.emailPreviewUrl);
+        }
+        
         setShowModal(false);
         setFormData({ name: '', email: '' });
         setResumeFile(null);

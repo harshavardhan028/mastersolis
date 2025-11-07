@@ -325,3 +325,112 @@ export const getAnalyticsSummary = async (req, res, next) => {
     next(error);
   }
 };
+
+// Resend email for Contact or Application
+export const resendEmail = async (req, res, next) => {
+  try {
+    const { type, id, force } = req.body;
+
+    if (!type || !id) {
+      return res.status(400).json({ ok: false, error: 'type and id are required' });
+    }
+
+    if (type !== 'contact' && type !== 'application') {
+      return res.status(400).json({ ok: false, error: 'type must be "contact" or "application"' });
+    }
+
+    let record;
+    let emailContent;
+
+    // Load record based on type
+    if (type === 'contact') {
+      record = await Contact.findById(id);
+      if (!record) {
+        return res.status(404).json({ ok: false, error: 'Contact not found' });
+      }
+
+      // Check if already sent
+      if (record.emailSent && !force) {
+        return res.status(400).json({ 
+          ok: false, 
+          message: 'Email already sent. Use force:true to resend.' 
+        });
+      }
+
+      // Build email from template
+      const { contactTemplate } = await import('../utils/emailTemplates.js');
+      emailContent = contactTemplate({ 
+        name: record.name, 
+        message: record.message 
+      });
+
+    } else if (type === 'application') {
+      record = await Application.findById(id).populate('jobId');
+      if (!record) {
+        return res.status(404).json({ ok: false, error: 'Application not found' });
+      }
+
+      if (!record.jobId) {
+        return res.status(400).json({ ok: false, error: 'Associated job not found' });
+      }
+
+      // Check if already sent
+      if (record.emailSent && !force) {
+        return res.status(400).json({ 
+          ok: false, 
+          message: 'Email already sent. Use force:true to resend.' 
+        });
+      }
+
+      // Build email from template
+      const { applicationTemplate } = await import('../utils/emailTemplates.js');
+      emailContent = applicationTemplate({ 
+        name: record.name, 
+        jobTitle: record.jobId.title 
+      });
+    }
+
+    // Import sendEmail
+    const { sendEmail } = await import('../utils/email.js');
+
+    // Send email
+    const emailResult = await sendEmail({
+      to: record.email,
+      subject: emailContent.subject,
+      text: emailContent.text,
+      html: emailContent.html,
+    });
+
+    // Update record
+    if (emailResult.success) {
+      record.emailSent = true;
+      record.emailTemplateUsed = type === 'contact' ? 'contactTemplate' : 'applicationTemplate';
+      record.emailPreviewUrl = emailResult.previewUrl || null;
+      record.emailError = null;
+      await record.save();
+
+      console.log(`EMAIL_RESEND: ${type} id=${id} to=${record.email} sent=true`);
+
+      res.json({ 
+        ok: true, 
+        message: 'Email sent successfully',
+        emailPreviewUrl: emailResult.previewUrl || undefined
+      });
+    } else {
+      record.emailSent = false;
+      record.emailError = emailResult.error;
+      await record.save();
+
+      console.error(`EMAIL_RESEND_ERROR: ${type} id=${id} to=${record.email} err=${emailResult.error}`);
+
+      res.status(500).json({ 
+        ok: false, 
+        error: emailResult.error 
+      });
+    }
+
+  } catch (error) {
+    console.error('[Admin] Resend email error:', error);
+    next(error);
+  }
+};

@@ -8,7 +8,7 @@ import { Testimonial } from '../models/Testimonial.js';
 import { Page } from '../models/Page.js';
 import { AnalyticsEvent } from '../models/AnalyticsEvent.js';
 import { generateText } from '../utils/aiText.js';
-import { sendContactReply, sendApplicationAcknowledgment } from '../utils/email.js';
+import { sendEmail } from '../utils/email.js';
 import { parseResume, calculateScore } from '../utils/parseResume.js';
 import fs from 'fs/promises';
 
@@ -146,46 +146,46 @@ export const createContact = async (req, res, next) => {
       console.error('❌ Analytics tracking failed:', analyticsError.message);
     }
 
-    // Generate AI reply (non-blocking - errors don't prevent success)
-    let aiReply = '';
-    let aiError = null;
-    
-    try {
-      const prompt = `Write a 35-60 word polite acknowledgement for this contact message from ${name}: "${message.substring(0, 100)}".
-Be warm, professional, and helpful.`;
-      aiReply = await generateText(prompt, { max_new_tokens: 100, temperature: 0.7 });
-      contact.aiReply = aiReply;
-    } catch (aiGenError) {
-      console.error('⚠️  AI reply generation failed:', aiGenError.code || aiGenError.message);
-      aiReply = `Thank you for contacting Mastersolis Infotech, ${name}. We have received your message and our team will review it carefully. We will get back to you as soon as possible.`;
-      aiError = { code: aiGenError.code, message: aiGenError.message, hint: aiGenError.hint };
-      contact.aiReply = aiReply;
-      contact.aiError = aiGenError.message;
-    }
-
-    // Send auto-reply email
+    // Send auto-reply email using deterministic template (NO AI)
     let emailSent = false;
     let emailPreviewUrl = null;
+    let emailError = null;
     
     try {
-      const emailResult = await sendContactReply(contact, aiReply);
-      emailSent = true;
+      // Build email from server-side template
+      const { contactTemplate } = await import('../utils/emailTemplates.js');
+      const emailContent = contactTemplate({ name, message });
       
-      // Save Ethereal preview URL if available
-      if (emailResult && emailResult.previewUrl) {
-        emailPreviewUrl = emailResult.previewUrl;
+      const emailResult = await sendEmail({
+        to: email,
+        subject: emailContent.subject,
+        text: emailContent.text,
+        html: emailContent.html,
+      });
+      
+      if (emailResult.success) {
+        emailSent = true;
+        emailPreviewUrl = emailResult.previewUrl || null;
+        contact.emailSent = true;
+        contact.emailTemplateUsed = 'contactTemplate';
         contact.emailPreviewUrl = emailPreviewUrl;
-        console.log('📧 Ethereal preview URL:', emailPreviewUrl);
+        console.log(`EMAIL: contact id=${contact._id} to=${email} sent=true preview=${emailPreviewUrl || 'N/A'}`);
+      } else {
+        emailSent = false;
+        emailError = emailResult.error;
+        contact.emailSent = false;
+        contact.emailError = emailError;
+        console.error(`EMAIL_ERROR: contact id=${contact._id} to=${email} err=${emailError}`);
       }
-      
-      contact.emailSent = true;
-      console.log('✅ Contact reply email sent to:', email);
-    } catch (emailError) {
-      console.error('❌ Email send failed:', emailError.message);
+    } catch (sendError) {
+      emailSent = false;
+      emailError = sendError.message;
       contact.emailSent = false;
+      contact.emailError = emailError;
+      console.error(`EMAIL_ERROR: contact id=${contact._id} to=${email} err=${emailError}`);
     }
 
-    // Update contact with email status and AI reply
+    // Update contact with email status
     await contact.save();
 
     res.status(201).json({ 
@@ -194,7 +194,7 @@ Be warm, professional, and helpful.`;
       id: contact._id,
       emailSent,
       emailPreviewUrl: emailPreviewUrl || undefined,
-      aiError: aiError || undefined, // Include if AI generation failed
+      emailError: emailError || undefined,
     });
   } catch (error) {
     console.error('❌ Contact submission error:', error);
@@ -314,25 +314,46 @@ export const createApplication = async (req, res, next) => {
       console.error('❌ Analytics tracking failed:', analyticsError.message);
     }
 
-    // Send acknowledgment email (non-blocking)
+    // Send acknowledgment email using deterministic template (NO AI)
     let emailSent = false;
+    let emailPreviewUrl = null;
+    let emailError = null;
+    
     try {
-      const prompt = `Write a short professional acknowledgement email for applicant ${name} who applied to ${job.title} at Mastersolis Infotech. Tone: polite, brief, 40-60 words.`;
-      let aiMessage = '';
+      // Build email from server-side template
+      const { applicationTemplate } = await import('../utils/emailTemplates.js');
+      const emailContent = applicationTemplate({ name, jobTitle: job.title });
       
-      try {
-        aiMessage = await generateText(prompt, { max_new_tokens: 100 });
-      } catch (aiGenError) {
-        console.error('⚠️  AI acknowledgment generation failed:', aiGenError.code || aiGenError.message);
-        aiMessage = `Thank you for applying to the ${job.title} position at Mastersolis Infotech. We have received your application and will review it carefully. We will contact you if your qualifications match our requirements.`;
-        if (!aiError) aiError = `AI generation: ${aiGenError.message}`;
+      const emailResult = await sendEmail({
+        to: email,
+        subject: emailContent.subject,
+        text: emailContent.text,
+        html: emailContent.html,
+      });
+      
+      if (emailResult.success) {
+        emailSent = true;
+        emailPreviewUrl = emailResult.previewUrl || null;
+        application.emailSent = true;
+        application.emailTemplateUsed = 'applicationTemplate';
+        application.emailPreviewUrl = emailPreviewUrl;
+        await application.save();
+        console.log(`EMAIL: application id=${application._id} to=${email} sent=true preview=${emailPreviewUrl || 'N/A'}`);
+      } else {
+        emailSent = false;
+        emailError = emailResult.error;
+        application.emailSent = false;
+        application.emailError = emailError;
+        await application.save();
+        console.error(`EMAIL_ERROR: application id=${application._id} to=${email} err=${emailError}`);
       }
-      
-      await sendApplicationAcknowledgment(application, job, aiMessage);
-      emailSent = true;
-      console.log('✅ Application acknowledgment email sent to:', email);
-    } catch (emailError) {
-      console.error('❌ Email send failed:', emailError.message);
+    } catch (sendError) {
+      emailSent = false;
+      emailError = sendError.message;
+      application.emailSent = false;
+      application.emailError = emailError;
+      await application.save();
+      console.error(`EMAIL_ERROR: application id=${application._id} to=${email} err=${emailError}`);
     }
 
     res.status(200).json({
@@ -341,7 +362,9 @@ export const createApplication = async (req, res, next) => {
       id: application._id,
       score: application.score,
       emailSent,
-      aiError: aiError || undefined, // Include if there were AI/processing errors
+      emailPreviewUrl: emailPreviewUrl || undefined,
+      emailError: emailError || undefined,
+      aiError: aiError || undefined, // Include if there were resume parsing errors
     });
   } catch (error) {
     console.error('❌ Application submission error:', error);

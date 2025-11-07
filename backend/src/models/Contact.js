@@ -27,6 +27,14 @@ const contactSchema = new mongoose.Schema({
     type: String,
     default: null,
   },
+  emailTemplateUsed: {
+    type: String,
+    default: null,
+  },
+  emailError: {
+    type: String,
+    default: null,
+  },
   aiError: {
     type: String,
     default: null,

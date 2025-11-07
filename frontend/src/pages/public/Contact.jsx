@@ -33,10 +33,24 @@ export const Contact = () => {
       if (response.data && response.data.ok) {
         await analytics.trackEvent('contact', '/contact', { contactId: response.data.id });
         
+        // Build success message
+        let message = 'Thank you for contacting us! We\'ll get back to you soon.';
+        
+        // Show email status
+        if (response.data.emailSent === false && response.data.emailError) {
+          message += ' (Note: Auto-reply email could not be sent, but your message was saved.)';
+        }
+        
         setToast({
           type: 'success',
-          message: 'Thank you for contacting us! We\'ll get back to you soon.',
+          message,
         });
+        
+        // Developer preview link (if Ethereal)
+        if (response.data.emailPreviewUrl && import.meta.env.DEV) {
+          console.log('📧 Email preview:', response.data.emailPreviewUrl);
+        }
+        
         setFormData({ name: '', email: '', message: '' });
       } else {
         throw new Error('Invalid response from server');

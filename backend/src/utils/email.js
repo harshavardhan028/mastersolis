@@ -33,16 +33,16 @@ export const getTransporter = () => {
 };
 
 /**
- * Send email via SMTP
+ * Send email via SMTP with retry on transient failures
  * @param {Object} options - Email options
  * @param {string} options.to - Recipient email
  * @param {string} options.subject - Email subject
  * @param {string} options.text - Plain text content
- * @param {string} options.html - HTML content
- * @returns {Promise<Object>} Send result with messageId
- * @throws {Error} If email sending fails
+ * @param {string} options.html - HTML content (optional, defaults to text)
+ * @param {number} options.retries - Number of retries (default: 1)
+ * @returns {Promise<Object>} { success: true, messageId, previewUrl? } or { success: false, error }
  */
-export const sendEmail = async ({ to, subject, text, html }) => {
+export const sendEmail = async ({ to, subject, text, html, retries = 1 }) => {
   const transport = getTransporter();
 
   const mailOptions = {
@@ -53,24 +53,54 @@ export const sendEmail = async ({ to, subject, text, html }) => {
     html: html || text,
   };
 
-  try {
-    const info = await transport.sendMail(mailOptions);
-    
-    // Get Ethereal preview URL if using ethereal.email
-    let previewUrl = null;
-    if (config.smtp.host.includes('ethereal.email')) {
-      previewUrl = nodemailer.getTestMessageUrl(info);
-      if (previewUrl) {
-        console.log('📧 Ethereal preview URL:', previewUrl);
+  let lastError;
+  const maxAttempts = retries + 1;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const info = await transport.sendMail(mailOptions);
+      
+      // Get Ethereal preview URL if using ethereal.email
+      let previewUrl = null;
+      if (config.smtp.host.includes('ethereal.email')) {
+        previewUrl = nodemailer.getTestMessageUrl(info);
+        if (previewUrl) {
+          console.log('📧 Ethereal preview URL:', previewUrl);
+        }
       }
+      
+      console.log('✅ Email sent:', info.messageId, 'to', to);
+      return { success: true, messageId: info.messageId, previewUrl };
+    } catch (error) {
+      lastError = error;
+      
+      // Check if error is retryable (5xx server errors or rate limiting)
+      const isRetryable = 
+        error.responseCode >= 500 || 
+        error.responseCode === 429 ||
+        error.code === 'ETIMEDOUT' ||
+        error.code === 'ECONNRESET';
+      
+      if (isRetryable && attempt < maxAttempts) {
+        console.warn(`⚠️  Email send failed (attempt ${attempt}/${maxAttempts}), retrying...`);
+        await new Promise(resolve => setTimeout(resolve, 500)); // 500ms backoff
+        continue;
+      }
+      
+      // Non-retryable or final attempt
+      console.error('❌ Email send error:', error.message);
+      return { 
+        success: false, 
+        error: `Email delivery failed: ${error.message}` 
+      };
     }
-    
-    console.log('✅ Email sent:', info.messageId, 'to', to);
-    return { success: true, messageId: info.messageId, previewUrl };
-  } catch (error) {
-    console.error('❌ Email send error:', error);
-    throw new Error(`Email delivery failed: ${error.message}`);
   }
+
+  // Should not reach here, but just in case
+  return { 
+    success: false, 
+    error: `Email delivery failed after ${maxAttempts} attempts: ${lastError?.message}` 
+  };
 };
 
 /**

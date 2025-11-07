@@ -37,6 +37,18 @@ const applicationSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  emailPreviewUrl: {
+    type: String,
+    default: null,
+  },
+  emailTemplateUsed: {
+    type: String,
+    default: null,
+  },
+  emailError: {
+    type: String,
+    default: null,
+  },
 }, { timestamps: true });
 
 export const Application = mongoose.model('Application', applicationSchema);

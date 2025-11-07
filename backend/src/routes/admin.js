@@ -18,6 +18,7 @@ import {
   updateContactStatus,
   deleteContact,
   getAnalyticsSummary,
+  resendEmail,
 } from '../controllers/adminController.js';
 import { authMiddleware } from '../middleware/auth.js';
 
@@ -101,5 +102,8 @@ router.delete('/contacts/:id', deleteContact);
 
 // Analytics
 router.get('/analytics/summary', getAnalyticsSummary);
+
+// Email resend (admin only)
+router.post('/resend-email', resendEmail);
 
 export default router;
