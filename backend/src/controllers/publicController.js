@@ -8,6 +8,7 @@ import { Testimonial } from '../models/Testimonial.js';
 import { Page } from '../models/Page.js';
 import { AnalyticsEvent } from '../models/AnalyticsEvent.js';
 import { generateText } from '../utils/aiText.js';
+import { generateChatbotResponse } from '../utils/wikipediaFallback.js';
 import { sendEmail } from '../utils/email.js';
 import { parseResume, calculateScore } from '../utils/parseResume.js';
 import fs from 'fs/promises';
@@ -432,8 +433,15 @@ export const handleChatbot = async (req, res, next) => {
     const userMessage = lastMessage.content;
     const prompt = `${systemContext}\n\nUser asks: ${userMessage}\n\nAssistant:`;
 
-    // Generate response
-    const reply = await generateText(prompt, { max_new_tokens: 150, temperature: 0.8 });
+    let reply;
+    try {
+      // Try generateText (will use Cohere or Wikipedia fallback automatically)
+      reply = await generateText(prompt, { max_new_tokens: 150, temperature: 0.8 });
+    } catch (error) {
+      console.log('[Chatbot] Using fallback chatbot response');
+      // Use specialized chatbot fallback
+      reply = await generateChatbotResponse(userMessage, systemContext);
+    }
 
     console.log('[Chatbot] ✅ Reply generated successfully');
 
@@ -444,12 +452,12 @@ export const handleChatbot = async (req, res, next) => {
   } catch (error) {
     console.error('❌ Chatbot error:', error.code || error.message);
     
-    // Return HF error details to client (no generic apology)
-    res.status(502).json({
-      ok: false,
-      error: error.message,
-      code: error.code || 'AI_ERROR',
-      hint: error.hint || 'AI service is temporarily unavailable',
+    // Fallback to generic helpful response
+    const fallbackReply = 'Thank you for your message. For immediate assistance, please contact us at info@mastersolis.com or call during business hours. Our team is ready to help!';
+    
+    res.json({
+      ok: true,
+      reply: fallbackReply,
     });
   }
 };

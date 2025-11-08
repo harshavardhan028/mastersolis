@@ -1,11 +1,11 @@
 import { config } from '../config/env.js';
+import { generateTextFromWikipedia, generateChatbotResponse } from './wikipediaFallback.js';
 
 /**
- * AI Text Generation Module - Cohere Generate API
+ * AI Text Generation Module with Wikipedia Fallback
  * 
- * REQUIRES COHERE_API_KEY and COHERE_MODEL environment variables.
- * Uses Cohere Generate API for text generation.
- * Provides robust error handling with actionable messages.
+ * Attempts to use Cohere Generate API, falls back to Wikipedia if unavailable.
+ * Provides robust error handling with Wikipedia content fallback.
  * 
  * Supported models:
  * - command-r-plus (recommended, high quality)
@@ -15,30 +15,24 @@ import { config } from '../config/env.js';
  * Documentation: https://docs.cohere.com/reference/generate
  */
 
-// Enforce COHERE_API_KEY and COHERE_MODEL on module load
-if (!config.cohereApiKey || config.cohereApiKey.trim() === '') {
-  console.error('❌ FATAL: COHERE_API_KEY is not configured');
-  throw new Error(
-    'COHERE_API_KEY is required. Configure a valid API key to start the server.\n' +
-    'Set COHERE_API_KEY in your .env file.\n' +
-    'Get your API key from: https://dashboard.cohere.com/api-keys'
-  );
+// Check if Cohere is configured (optional now with Wikipedia fallback)
+const COHERE_CONFIGURED = !!(config.cohereApiKey && config.cohereApiKey.trim() && 
+                             config.cohereModel && config.cohereModel.trim());
+
+let COHERE_API_KEY = null;
+let COHERE_MODEL = null;
+let USE_WIKIPEDIA_FALLBACK = !COHERE_CONFIGURED;
+
+if (COHERE_CONFIGURED) {
+  COHERE_API_KEY = config.cohereApiKey;
+  COHERE_MODEL = config.cohereModel;
+  console.log(`✅ AI Module initialized with Cohere`);
+  console.log(`📡 Model: ${COHERE_MODEL}`);
+  console.log(`🔑 API Key: ${COHERE_API_KEY.substring(0, 15)}...`);
+} else {
+  console.log(`⚠️  Cohere not configured - using Wikipedia fallback`);
+  console.log(`📚 Content will be sourced from Wikipedia and predefined responses`);
 }
-
-if (!config.cohereModel || config.cohereModel.trim() === '') {
-  console.error('❌ FATAL: COHERE_MODEL is not configured');
-  throw new Error(
-    'COHERE_MODEL is required. Configure a model name in your .env file.\n' +
-    'Example: COHERE_MODEL=command-r-plus'
-  );
-}
-
-const COHERE_API_KEY = config.cohereApiKey;
-const COHERE_MODEL = config.cohereModel;
-
-console.log(`✅ AI Module initialized with Cohere`);
-console.log(`📡 Model: ${COHERE_MODEL}`);
-console.log(`🔑 API Key: ${COHERE_API_KEY.substring(0, 15)}...`);
 
 // Track AI service status
 let AI_STATUS = { working: null, lastError: null, lastCheck: null };
@@ -59,6 +53,12 @@ export const generateText = async (prompt, options = {}) => {
   }
 
   const { max_new_tokens = 500, temperature = 0.7, retries = 1 } = options;
+  
+  // If Wikipedia fallback is active or Cohere is not configured, use Wikipedia directly
+  if (USE_WIKIPEDIA_FALLBACK || !COHERE_CONFIGURED) {
+    console.info(`[AI] Using Wikipedia fallback for prompt: ${prompt.substring(0, 50)}...`);
+    return await generateTextFromWikipedia(prompt, options);
+  }
   
   console.info(`[AI] Generating text, prompt length: ${prompt.length} chars, model: ${COHERE_MODEL}`);
 
@@ -210,10 +210,14 @@ export const generateText = async (prompt, options = {}) => {
       
       return result;
     } catch (error) {
-      // Don't retry on auth/permission errors
+      // On any Cohere error, activate Wikipedia fallback for future requests
       if (error.code === 'COHERE_AUTH' || error.code === 'COHERE_404') {
         console.error('[AI] ❌ Non-retryable error:', error.message);
-        throw error;
+        console.log('[AI] 🔄 Activating Wikipedia fallback for future requests');
+        USE_WIKIPEDIA_FALLBACK = true;
+        
+        // Use Wikipedia fallback immediately
+        return await generateTextFromWikipedia(prompt, options);
       }
       
       // Retry on other errors
@@ -224,15 +228,22 @@ export const generateText = async (prompt, options = {}) => {
       }
       
       console.error('[AI] Generation failed:', error.message);
-      throw error;
+      console.log('[AI] 🔄 Falling back to Wikipedia');
+      USE_WIKIPEDIA_FALLBACK = true;
+      
+      // Use Wikipedia fallback
+      return await generateTextFromWikipedia(prompt, options);
     }
   }
 
-  // All retries exhausted
+  // All retries exhausted - use Wikipedia fallback
   console.error('[AI] ❌ All retry attempts exhausted');
+  console.log('[AI] 🔄 Falling back to Wikipedia');
   AI_STATUS.working = false;
   AI_STATUS.lastError = lastError?.code || 'COHERE_ERROR';
-  throw lastError || new Error('COHERE_ERROR: AI generation failed after all retries');
+  USE_WIKIPEDIA_FALLBACK = true;
+  
+  return await generateTextFromWikipedia(prompt, options);
 };
 
 /**

@@ -3,7 +3,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { Chatbot } from './components/Chatbot';
-import { ShaderBackground } from './components/three/ShaderBackground';
+import { AnimatedBackground } from './components/ui/AnimatedBackground';
 import { isAuthenticated } from './lib/auth';
 
 // Public Pages
@@ -32,10 +32,10 @@ import { AdminApplications } from './pages/admin/Applications';
 import { AdminContacts } from './pages/admin/Contacts';
 import { AdminAnalytics } from './pages/admin/Analytics';
 
-// Public Layout (with shader background for all pages except home)
-const PublicLayout = ({ showBackground = true }) => (
+// Public Layout
+const PublicLayout = () => (
   <div className="flex flex-col min-h-screen relative">
-    {showBackground && <ShaderBackground />}
+    <AnimatedBackground variant="light-blue-grey" />
     <Navbar />
     <main className="flex-1 relative z-10">
       <Outlet />
@@ -45,19 +45,7 @@ const PublicLayout = ({ showBackground = true }) => (
   </div>
 );
 
-// Home Layout (without shader background - uses its own hero particles)
-const HomeLayout = () => (
-  <div className="flex flex-col min-h-screen relative">
-    <Navbar />
-    <main className="flex-1 relative z-10">
-      <Outlet />
-    </main>
-    <Footer />
-    <Chatbot />
-  </div>
-);
-
-// Admin Layout (with shader background)
+// Admin Layout
 const AdminLayout = () => {
   if (!isAuthenticated()) {
     return <Navigate to="/admin/login" replace />;
@@ -65,7 +53,7 @@ const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen relative">
-      <ShaderBackground />
+      <AnimatedBackground variant="light-blue-grey" />
       <AdminSidebar />
       <main className="flex-1 relative z-10">
         <Outlet />
@@ -78,13 +66,9 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Home Route (no shader background) */}
-        <Route element={<HomeLayout />}>
-          <Route path="/" element={<Home />} />
-        </Route>
-
-        {/* Other Public Routes (with shader background) */}
+        {/* Public Routes */}
         <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/projects" element={<Projects />} />

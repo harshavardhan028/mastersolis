@@ -25,9 +25,19 @@ export const AdminLogin = () => {
       setAuth(res.data.token, res.data.user);
       navigate('/admin/dashboard');
     } catch (err) {
+      let errorMessage = 'Login failed. Please try again.';
+      
+      if (err.response?.status === 401) {
+        errorMessage = 'Invalid credentials. Please check your email and password.';
+      } else if (err.response?.data?.error) {
+        errorMessage = err.response.data.error;
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
       setToast({
         type: 'error',
-        message: err.response?.data?.error || 'Login failed. Please check your credentials.',
+        message: errorMessage,
       });
     } finally {
       setLoading(false);
