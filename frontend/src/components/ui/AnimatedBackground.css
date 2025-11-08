@@ -1,0 +1,170 @@
+/* Animated Background - Performant CSS-based shader-like effect */
+
+.animated-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Base background */
+.animated-background.light-blue-grey {
+  background: linear-gradient(135deg, #e8eef2 0%, #dde5eb 100%);
+}
+
+/* Animated gradient layers */
+.animated-background__layer1,
+.animated-background__layer2,
+.animated-background__layer3 {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+}
+
+.animated-background__layer1 {
+  background: radial-gradient(
+    circle at 20% 50%, 
+    rgba(147, 197, 253, 0.3) 0%, 
+    transparent 50%
+  );
+  animation: float1 20s ease-in-out infinite;
+}
+
+.animated-background__layer2 {
+  background: radial-gradient(
+    circle at 80% 20%, 
+    rgba(191, 219, 254, 0.25) 0%, 
+    transparent 50%
+  );
+  animation: float2 25s ease-in-out infinite;
+  animation-delay: -5s;
+}
+
+.animated-background__layer3 {
+  background: radial-gradient(
+    circle at 50% 80%, 
+    rgba(224, 242, 254, 0.2) 0%, 
+    transparent 50%
+  );
+  animation: float3 30s ease-in-out infinite;
+  animation-delay: -10s;
+}
+
+/* Subtle pattern overlay */
+.animated-background__pattern {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  opacity: 0.03;
+  background-image: 
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(100, 116, 139, 0.05) 20px,
+      rgba(100, 116, 139, 0.05) 40px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 20px,
+      rgba(71, 85, 105, 0.05) 20px,
+      rgba(71, 85, 105, 0.05) 40px
+    );
+  animation: patternShift 40s linear infinite;
+}
+
+/* Float animations */
+@keyframes float1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-10%, 10%) scale(1.1);
+  }
+  66% {
+    transform: translate(10%, -5%) scale(0.9);
+  }
+}
+
+@keyframes float2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(8%, -8%) scale(1.05);
+  }
+  66% {
+    transform: translate(-8%, 8%) scale(0.95);
+  }
+}
+
+@keyframes float3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-5%, -10%) scale(1.08);
+  }
+  66% {
+    transform: translate(5%, 5%) scale(0.92);
+  }
+}
+
+@keyframes patternShift {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(40px, 40px);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .animated-background__layer1,
+  .animated-background__layer2,
+  .animated-background__layer3,
+  .animated-background__pattern {
+    animation: none;
+  }
+}
+
+/* Dark variant (optional for future use) */
+.animated-background.dark {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.animated-background.dark .animated-background__layer1 {
+  background: radial-gradient(
+    circle at 20% 50%, 
+    rgba(59, 130, 246, 0.15) 0%, 
+    transparent 50%
+  );
+}
+
+.animated-background.dark .animated-background__layer2 {
+  background: radial-gradient(
+    circle at 80% 20%, 
+    rgba(96, 165, 250, 0.12) 0%, 
+    transparent 50%
+  );
+}
+
+.animated-background.dark .animated-background__layer3 {
+  background: radial-gradient(
+    circle at 50% 80%, 
+    rgba(147, 197, 253, 0.1) 0%, 
+    transparent 50%
+  );
+}

@@ -3,6 +3,7 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { AdminSidebar } from './components/layout/AdminSidebar';
 import { Chatbot } from './components/Chatbot';
+import { AnimatedBackground } from './components/ui/AnimatedBackground';
 import { isAuthenticated } from './lib/auth';
 
 // Public Pages
@@ -33,9 +34,10 @@ import { AdminAnalytics } from './pages/admin/Analytics';
 
 // Public Layout
 const PublicLayout = () => (
-  <div className="flex flex-col min-h-screen">
+  <div className="flex flex-col min-h-screen relative">
+    <AnimatedBackground variant="light-blue-grey" />
     <Navbar />
-    <main className="flex-1">
+    <main className="flex-1 relative z-10">
       <Outlet />
     </main>
     <Footer />
@@ -50,9 +52,10 @@ const AdminLayout = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen relative">
+      <AnimatedBackground variant="light-blue-grey" />
       <AdminSidebar />
-      <main className="flex-1">
+      <main className="flex-1 relative z-10">
         <Outlet />
       </main>
     </div>

@@ -23,7 +23,7 @@ export const Home = () => {
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary-50 to-blue-100 min-h-[600px] flex items-center overflow-hidden">
+      <section className="relative min-h-[600px] flex items-center overflow-hidden">
         <HeroCanvas />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
           <div className="text-center">
@@ -53,7 +53,7 @@ export const Home = () => {
       </section>
 
       {/* Services Highlight */}
-      <section className="py-20 bg-white">
+      <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">Our Services</h2>
@@ -95,7 +95,7 @@ export const Home = () => {
 
       {/* Testimonials */}
       {testimonials.length > 0 && (
-        <section className="py-20 bg-gray-50">
+        <section className="py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-4xl font-bold text-gray-900 mb-4">
