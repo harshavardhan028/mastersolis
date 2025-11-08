@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { publicApi, analytics } from '../../lib/api';
+import { Card } from '../../components/ui/Card';
 
 export const About = () => {
   const [page, setPage] = useState(null);
@@ -27,29 +28,29 @@ export const About = () => {
 
         {/* Mission, Vision, Values */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          <div className="bg-white rounded-lg shadow-md p-8">
+          <Card>
             <div className="text-4xl mb-4">🎯</div>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Mission</h2>
             <p className="text-gray-600">
               To empower businesses with cutting-edge technology solutions that drive innovation and growth. We believe in turning complex challenges into elegant, scalable solutions.
             </p>
-          </div>
+          </Card>
 
-          <div className="bg-white rounded-lg shadow-md p-8">
+          <Card>
             <div className="text-4xl mb-4">👁️</div>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Vision</h2>
             <p className="text-gray-600">
               To be the most trusted technology partner for companies looking to transform their digital presence and achieve sustainable competitive advantage in the digital age.
             </p>
-          </div>
+          </Card>
 
-          <div className="bg-white rounded-lg shadow-md p-8">
+          <Card>
             <div className="text-4xl mb-4">⭐</div>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">Our Values</h2>
             <p className="text-gray-600">
               Excellence, Innovation, Integrity, and Customer Success guide everything we do. We're committed to delivering exceptional results and building lasting partnerships.
             </p>
-          </div>
+          </Card>
         </div>
 
         {/* Team Section */}
@@ -68,54 +69,54 @@ export const About = () => {
               <div className="flex-shrink-0 w-24 text-right mr-8">
                 <span className="text-lg font-semibold text-primary-600">2020</span>
               </div>
-              <div className="flex-1 bg-white rounded-lg shadow-md p-6">
+              <Card className="flex-1">
                 <h3 className="text-xl font-semibold mb-2">Company Founded</h3>
                 <p className="text-gray-600">
                   Started with a vision to transform how businesses leverage technology
                 </p>
-              </div>
+              </Card>
             </div>
 
             <div className="flex items-start">
               <div className="flex-shrink-0 w-24 text-right mr-8">
                 <span className="text-lg font-semibold text-primary-600">2021</span>
               </div>
-              <div className="flex-1 bg-white rounded-lg shadow-md p-6">
+              <Card className="flex-1">
                 <h3 className="text-xl font-semibold mb-2">AI Practice Launch</h3>
                 <p className="text-gray-600">
                   Established our AI and Machine Learning center of excellence
                 </p>
-              </div>
+              </Card>
             </div>
 
             <div className="flex items-start">
               <div className="flex-shrink-0 w-24 text-right mr-8">
                 <span className="text-lg font-semibold text-primary-600">2022</span>
               </div>
-              <div className="flex-1 bg-white rounded-lg shadow-md p-6">
+              <Card className="flex-1">
                 <h3 className="text-xl font-semibold mb-2">50+ Projects Delivered</h3>
                 <p className="text-gray-600">
                   Crossed milestone of 50 successful project deliveries across multiple industries
                 </p>
-              </div>
+              </Card>
             </div>
 
             <div className="flex items-start">
               <div className="flex-shrink-0 w-24 text-right mr-8">
                 <span className="text-lg font-semibold text-primary-600">2023</span>
               </div>
-              <div className="flex-1 bg-white rounded-lg shadow-md p-6">
+              <Card className="flex-1">
                 <h3 className="text-xl font-semibold mb-2">Global Expansion</h3>
                 <p className="text-gray-600">
                   Expanded operations to serve clients across three continents
                 </p>
-              </div>
+              </Card>
             </div>
           </div>
         </div>
 
         {/* Why Choose Us */}
-        <div className="bg-white rounded-lg shadow-md p-12">
+        <Card className="p-12">
           <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Why Choose Us?</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="flex items-start">
@@ -147,7 +148,7 @@ export const About = () => {
               </div>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Input } from '../../components/ui/Input';
 import { Textarea } from '../../components/ui/Textarea';
 import { Button } from '../../components/ui/Button';
 import { Toast } from '../../components/ui/Toast';
+import { Card } from '../../components/ui/Card';
 import { publicApi, analytics } from '../../lib/api';
 
 export const Contact = () => {
@@ -79,7 +80,7 @@ export const Contact = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Contact Form */}
-          <div className="bg-white rounded-lg shadow-md p-8">
+          <Card className="p-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
               Send us a message
             </h2>
@@ -119,11 +120,11 @@ export const Contact = () => {
                 Send Message
               </Button>
             </form>
-          </div>
+          </Card>
 
           {/* Contact Information */}
           <div>
-            <div className="bg-white rounded-lg shadow-md p-8 mb-6">
+            <Card className="p-8 mb-6">
               <h2 className="text-2xl font-semibold text-gray-900 mb-6">
                 Get in Touch
               </h2>
@@ -158,7 +159,7 @@ export const Contact = () => {
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
 
             <div className="bg-gradient-to-br from-primary-50 to-blue-100 rounded-lg p-8">
               <h3 className="text-xl font-semibold text-gray-900 mb-4">

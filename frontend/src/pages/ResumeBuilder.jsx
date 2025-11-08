@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
 import { Toast } from '../components/ui/Toast';
+import { Card } from '../components/ui/Card';
 import ResumePreview from '../components/resume/ResumePreview';
 import { listItem, MOTION } from '../lib/motion';
 import {
@@ -285,7 +286,7 @@ export const ResumeBuilder = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Form Section */}
             <div className="lg:col-span-8">
-              <div className="bg-white border border-gray-100 shadow-sm rounded-2xl p-8 space-y-6">
+              <Card className="p-8 space-y-6" hover={false}>
               {/* Template selector */}
               <div>
                 <h2 className="text-lg font-medium text-gray-900 mb-4">Choose Template</h2>
@@ -735,12 +736,12 @@ export const ResumeBuilder = () => {
                 Draft auto-saves every 12 seconds and on page unload.
               </p>
               </div>
-              </div>
+              </Card>
             </div>
 
             {/* Preview Section */}
             <aside className="lg:col-span-4">
-              <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 sticky top-24" style={{ minHeight: '68vh' }}>
+              <Card className="p-6 sticky top-24" hover={false} style={{ minHeight: '68vh' }}>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-medium text-slate-800">Live Preview</h3>
                   <span className="text-xs text-slate-500">Updates in real-time</span>
@@ -748,7 +749,7 @@ export const ResumeBuilder = () => {
                 <div className="overflow-auto" style={{ maxHeight: '70vh' }}>
                   <ResumePreview ref={previewRef} data={resumeData} template={template} />
                 </div>
-              </div>
+              </Card>
             </aside>
           </div>
         </section>
