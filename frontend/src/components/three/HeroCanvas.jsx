@@ -63,11 +63,11 @@ function ParticleField() {
       <Points ref={ref} positions={sphere} stride={3} frustumCulled={false}>
         <PointMaterial
           transparent
-          color="#3b82f6"
-          size={0.0025}
+          color="#1e40af"
+          size={0.004}
           sizeAttenuation={true}
           depthWrite={false}
-          opacity={0.8}
+          opacity={0.85}
           blending={THREE.AdditiveBlending}
         />
       </Points>
