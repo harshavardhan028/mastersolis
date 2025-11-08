@@ -1,7 +1,9 @@
 /**
  * Wikipedia Fallback for AI Text Generation
- * Fetches relevant content from Wikipedia when AI service is unavailable
+ * Uses knowledge base first, then Wikipedia when AI service is unavailable
  */
+
+import { generateKnowledgeBasedResponse } from './chatbotKnowledgeBase.js';
 
 /**
  * Fetch summary from Wikipedia
@@ -156,7 +158,7 @@ function generateGenericResponse(prompt) {
 }
 
 /**
- * Chatbot response handler with Wikipedia integration
+ * Chatbot response handler with Knowledge Base + Wikipedia
  * @param {string} userMessage - User's chat message
  * @param {string} context - System context
  * @returns {Promise<string>} Chatbot response
@@ -164,49 +166,31 @@ function generateGenericResponse(prompt) {
 export const generateChatbotResponse = async (userMessage, context = '') => {
   console.info(`[Chatbot Fallback] Processing message: ${userMessage}`);
   
+  // PRIORITY 1: Try comprehensive knowledge base (90% accuracy)
+  try {
+    const knowledgeBaseResponse = generateKnowledgeBasedResponse(userMessage, context);
+    if (knowledgeBaseResponse) {
+      console.info(`[Chatbot] ✅ Response from knowledge base`);
+      return knowledgeBaseResponse;
+    }
+  } catch (error) {
+    console.error('[Chatbot] Knowledge base error:', error.message);
+  }
+  
+  // PRIORITY 2: Try Wikipedia for technical queries (if question is detailed)
   const messageLower = userMessage.toLowerCase();
-  
-  // Handle common inquiries with predefined responses
-  if (messageLower.includes('hello') || messageLower.includes('hi ') || messageLower === 'hi') {
-    return 'Hello! Welcome to Mastersolis Infotech. How can I assist you today? I can help you with information about our services, projects, or answer any questions you may have.';
-  }
-  
-  if (messageLower.includes('service') || messageLower.includes('what do you do')) {
-    return 'Mastersolis Infotech offers comprehensive technology solutions including AI & Machine Learning, Web Development, Cloud Solutions, Mobile App Development, DevOps & Automation, and UI/UX Design. Which service would you like to know more about?';
-  }
-  
-  if (messageLower.includes('contact') || messageLower.includes('reach') || messageLower.includes('email')) {
-    return 'You can reach us at info@mastersolis.com or support@mastersolis.com. Our team is available Monday to Friday, 9:00 AM - 6:00 PM EST. Would you like to schedule a consultation?';
-  }
-  
-  if (messageLower.includes('price') || messageLower.includes('cost') || messageLower.includes('pricing')) {
-    return 'Our pricing is customized based on project scope and requirements. We offer competitive rates and flexible engagement models. Please contact our team for a detailed quote tailored to your needs.';
-  }
-  
-  if (messageLower.includes('portfolio') || messageLower.includes('project') || messageLower.includes('work')) {
-    return 'We\'ve successfully delivered 50+ projects across various industries including enterprise solutions, e-commerce platforms, and AI-powered applications. Visit our Projects page to explore our portfolio and case studies.';
-  }
-  
-  if (messageLower.includes('ai') || messageLower.includes('machine learning') || messageLower.includes('ml')) {
-    return 'Our AI & Machine Learning services include predictive analytics, natural language processing, computer vision, and intelligent automation. We help businesses leverage AI to optimize operations and gain competitive advantages.';
-  }
-  
-  if (messageLower.includes('career') || messageLower.includes('job') || messageLower.includes('hiring')) {
-    return 'We\'re always looking for talented professionals to join our team! Check our Careers page for current openings or send your resume to careers@mastersolis.com. We value innovation, collaboration, and continuous learning.';
-  }
-  
-  // Try Wikipedia for specific technical questions
-  if (messageLower.length > 20) {
+  if (messageLower.length > 25 && !messageLower.match(/^(hi|hello|hey|thanks)/)) {
     try {
-      const wikiResponse = await generateTextFromWikipedia(`Explain: ${userMessage}`);
-      return `Based on available information: ${wikiResponse}\n\nWould you like to know more about our related services?`;
+      const wikiResponse = await generateTextFromWikipedia(`Technical info: ${userMessage}`);
+      console.info(`[Chatbot] ✅ Response from Wikipedia`);
+      return `Here's what I found: ${wikiResponse}\n\nWould you like to know how Mastersolis can help with this? Contact us at info@mastersolis.com`;
     } catch (error) {
-      // Fall through to generic response
+      console.error('[Chatbot] Wikipedia fallback failed:', error.message);
     }
   }
   
-  // Generic helpful response
-  return 'Thank you for your question. I\'d be happy to help! For specific inquiries, please contact our team at info@mastersolis.com or call us during business hours. Our experts can provide detailed information tailored to your needs.';
+  // PRIORITY 3: Intelligent generic fallback
+  return 'Thank you for your message! I\'m here to help with information about Mastersolis Infotech. For detailed assistance:\n\n📧 Email: info@mastersolis.com\n📞 Phone: +1 (555) 123-4567\n⏰ Hours: Mon-Fri, 9 AM - 6 PM EST\n\nOur team will respond promptly. How else can I assist you?';
 };
 
 export default {

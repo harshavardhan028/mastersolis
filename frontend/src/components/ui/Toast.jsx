@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const Toast = ({ message, type = 'info', onClose, duration = 3000 }) => {
+export const Toast = ({ message, type = 'info', onClose, duration = 6000 }) => {
   useEffect(() => {
     if (duration) {
       const timer = setTimeout(onClose, duration);
