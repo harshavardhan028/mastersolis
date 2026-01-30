@@ -143,8 +143,8 @@ function generateGenericResponse(prompt) {
     return 'This project successfully delivered measurable business value through innovative technology solutions. The implementation achieved improved efficiency, reduced costs, and enhanced user experience.';
   }
   
-  // Chatbot responses
-  if (prompty.includes('user asks') || prompty.includes('assistant')) {
+  // Chatbot responses - only if it's clearly a chatbot context prompt
+  if ((prompty.includes('user asks') || prompty.includes('assistant')) && prompty.includes('you are a helpful assistant')) {
     return 'Thank you for your inquiry. Our team of experts is ready to assist you with comprehensive technology solutions tailored to your needs. Please contact us to discuss your specific requirements in detail.';
   }
   

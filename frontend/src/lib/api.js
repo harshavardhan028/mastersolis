@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5001/api';
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -132,6 +132,7 @@ export const adminApi = {
   updateApplicationStatus: (id, status) => api.patch(`/admin/applications/${id}`, { status }),
   deleteApplication: (id) => api.delete(`/admin/applications/${id}`),
   getApplicationResume: (id) => api.get(`/admin/applications/${id}/resume`),
+  sendStatusEmail: (applicationId, status) => api.post('/admin/send-status-email', { applicationId, status }),
   
   // Contacts
   getContacts: () => api.get('/admin/contacts'),

@@ -79,7 +79,7 @@ const QA_DATABASE = [
   { patterns: ['how are you', 'how do you do', 'whats up'], response: 'I\'m doing great, thank you for asking! I\'m here to help you learn about Mastersolis Infotech and answer any questions you have. What would you like to know?' },
   
   // About Company
-  { patterns: ['who are you', 'what is mastersolis', 'tell me about company', 'company info', 'about mastersolis'], response: `Mastersolis Infotech is a leading IT services company founded in 2020. We specialize in AI & Machine Learning, Web Development, Cloud Solutions, Mobile App Development, DevOps, and UI/UX Design. We've successfully delivered 50+ projects across various industries and serve clients globally.` },
+  { patterns: ['who are you', 'what is mastersolis', 'tell me about company', 'tell me about your company', 'about your company', 'company info', 'about mastersolis', 'about the company', 'what does mastersolis do'], response: `Mastersolis Infotech is a leading IT services company founded in 2020. We specialize in AI & Machine Learning, Web Development, Cloud Solutions, Mobile App Development, DevOps, and UI/UX Design. We've successfully delivered 50+ projects across various industries and serve clients globally.` },
   { patterns: ['when was company founded', 'how old', 'company age'], response: 'Mastersolis Infotech was founded in 2020. We\'ve grown rapidly and delivered over 50 successful projects in just a few years.' },
   { patterns: ['where are you located', 'location', 'address', 'office address'], response: `Our headquarters is located at 123 Tech Boulevard, San Francisco, CA 94105, United States. We serve clients globally.` },
   { patterns: ['mission', 'vision', 'values', 'company mission'], response: 'Our mission is to empower businesses with cutting-edge technology solutions that drive innovation and growth. Our vision is to be the most trusted technology partner for digital transformation. We value Excellence, Innovation, Integrity, and Customer Success.' },
@@ -168,8 +168,19 @@ export function findBestMatch(userMessage) {
   // Direct pattern matching (highest priority)
   for (const qa of QA_DATABASE) {
     for (const pattern of qa.patterns) {
-      if (normalizedMessage.includes(pattern)) {
-        return qa.response;
+      // Use word boundary matching for short patterns to avoid false matches
+      // e.g., "hi" shouldn't match "machine" or "this"
+      if (pattern.length <= 3) {
+        // Short patterns need word boundaries
+        const regex = new RegExp(`\\b${pattern}\\b`, 'i');
+        if (regex.test(normalizedMessage)) {
+          return qa.response;
+        }
+      } else {
+        // Longer patterns can use simple includes
+        if (normalizedMessage.includes(pattern)) {
+          return qa.response;
+        }
       }
     }
   }

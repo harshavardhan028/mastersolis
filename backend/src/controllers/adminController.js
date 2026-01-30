@@ -293,23 +293,59 @@ export const getAnalyticsSummary = async (req, res, next) => {
       totalContacts,
       recentApplications,
       recentContacts,
+      pendingApplications,
+      shortlistedApplications,
+      rejectedApplications,
+      hiredApplications,
+      pendingContacts,
+      resolvedContacts,
     ] = await Promise.all([
       AnalyticsEvent.countDocuments({ type: 'page_view' }),
       AnalyticsEvent.countDocuments({ type: 'apply' }),
       AnalyticsEvent.countDocuments({ type: 'contact' }),
       Application.countDocuments(),
       Contact.countDocuments(),
+      Application.countDocuments({ status: { $in: ['new', 'pending'] } }),
+      Application.countDocuments({ status: 'shortlisted' }),
+      Application.countDocuments({ status: 'rejected' }),
+      Application.countDocuments({ status: 'hired' }),
+      Contact.countDocuments({ status: 'new' }),
+      Contact.countDocuments({ status: 'resolved' }),
     ]);
 
-    // Generate AI summary (with fallback)
+    // Generate summary based on actual dashboard data
     let aiNarrative = '';
-    try {
-      const prompt = `Generate a one-paragraph analytics summary for a company website with ${totalViews} page views, ${totalApplications} job applications, and ${totalContacts} contact submissions.`;
-      aiNarrative = await generateText(prompt);
-    } catch (aiError) {
-      console.error('[Analytics] AI narrative generation failed:', aiError.message);
-      aiNarrative = `Analytics Summary: Your website has recorded ${totalViews} page views, ${recentApplications} job applications, and ${recentContacts} contact submissions.`;
+    
+    // Build detailed summary with actual metrics
+    const engagementLevel = totalViews > 100 ? 'strong' : totalViews > 50 ? 'moderate' : 'initial';
+    const applicationRate = recentApplications > 0 ? `conversion rate of ${((recentApplications / Math.max(totalViews, 1)) * 100).toFixed(1)}%` : 'no applications yet';
+    
+    // Create summary parts
+    const parts = [];
+    parts.push(`Your dashboard shows ${totalViews} page views with ${engagementLevel} engagement${totalViews > 0 && recentApplications > 0 ? ` (${applicationRate})` : ''}.`);
+    
+    if (recentApplications > 0) {
+      parts.push(`You have ${recentApplications} job application${recentApplications !== 1 ? 's' : ''}: ${pendingApplications} pending review, ${shortlistedApplications} shortlisted, ${hiredApplications} hired, ${rejectedApplications} rejected.`);
+    } else {
+      parts.push(`No job applications received yet.`);
     }
+    
+    if (recentContacts > 0) {
+      parts.push(`${recentContacts} contact submission${recentContacts !== 1 ? 's' : ''} received (${pendingContacts} new, ${resolvedContacts} resolved).`);
+    }
+    
+    // Add actionable insight
+    if (pendingApplications > 0) {
+      parts.push(`⚠️ Action Required: ${pendingApplications} application${pendingApplications !== 1 ? 's' : ''} awaiting review.`);
+    } else if (recentApplications > 0) {
+      parts.push(`✅ All applications have been reviewed.`);
+    }
+    
+    if (pendingContacts > 0) {
+      parts.push(`📧 ${pendingContacts} contact${pendingContacts !== 1 ? 's' : ''} require${pendingContacts === 1 ? 's' : ''} response.`);
+    }
+    
+    aiNarrative = parts.join(' ');
 
     res.json({
       counts: {
@@ -318,6 +354,12 @@ export const getAnalyticsSummary = async (req, res, next) => {
         contacts: recentContacts,
         applicationEvents: totalApplications,
         contactEvents: totalContacts,
+        pendingApplications,
+        shortlistedApplications,
+        rejectedApplications,
+        hiredApplications,
+        pendingContacts,
+        resolvedContacts,
       },
       narrative: aiNarrative,
     });
@@ -431,6 +473,78 @@ export const resendEmail = async (req, res, next) => {
 
   } catch (error) {
     console.error('[Admin] Resend email error:', error);
+    next(error);
+  }
+};
+
+// Send status-based email (rejection/hired)
+export const sendStatusEmail = async (req, res, next) => {
+  try {
+    const { applicationId, status } = req.body;
+
+    if (!applicationId || !status) {
+      return res.status(400).json({ ok: false, error: 'applicationId and status are required' });
+    }
+
+    if (status !== 'rejected' && status !== 'hired') {
+      return res.status(400).json({ ok: false, error: 'status must be "rejected" or "hired"' });
+    }
+
+    // Load application with job details
+    const application = await Application.findById(applicationId).populate('jobId');
+    if (!application) {
+      return res.status(404).json({ ok: false, error: 'Application not found' });
+    }
+
+    if (!application.jobId) {
+      return res.status(400).json({ ok: false, error: 'Associated job not found' });
+    }
+
+    // Import appropriate email template
+    const { sendEmail } = await import('../utils/email.js');
+    let emailContent;
+
+    if (status === 'rejected') {
+      const { rejectionTemplate } = await import('../utils/emailTemplates.js');
+      emailContent = rejectionTemplate({ 
+        name: application.name, 
+        jobTitle: application.jobId.title 
+      });
+    } else { // hired
+      const { hiredTemplate } = await import('../utils/emailTemplates.js');
+      emailContent = hiredTemplate({ 
+        name: application.name, 
+        jobTitle: application.jobId.title 
+      });
+    }
+
+    // Send email
+    const emailResult = await sendEmail({
+      to: application.email,
+      subject: emailContent.subject,
+      text: emailContent.text,
+      html: emailContent.html,
+    });
+
+    if (emailResult.success) {
+      console.log(`STATUS_EMAIL: application id=${applicationId} status=${status} to=${application.email} sent=true`);
+
+      res.json({ 
+        ok: true, 
+        message: `${status === 'rejected' ? 'Rejection' : 'Congratulations'} email sent successfully`,
+        emailPreviewUrl: emailResult.previewUrl || undefined
+      });
+    } else {
+      console.error(`STATUS_EMAIL_ERROR: application id=${applicationId} status=${status} to=${application.email} err=${emailResult.error}`);
+
+      res.status(500).json({ 
+        ok: false, 
+        error: emailResult.error 
+      });
+    }
+
+  } catch (error) {
+    console.error('[Admin] Send status email error:', error);
     next(error);
   }
 };

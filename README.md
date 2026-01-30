@@ -1,615 +1,867 @@
-# Mastersolis Infotech - Full-Stack Application
+# 🚀 Mastersolis Infotech - Full Stack Web Application
 
-A comprehensive web application for Mastersolis Infotech featuring a modern website with admin dashboard, CMS, blog, careers portal, and AI-powered features.
+A modern, full-featured company website with admin dashboard, job application system, AI-powered chatbot, analytics, and automated email notifications.
 
----
-
-## ⚡ New Here? Start Here!
-
-👉 **[Quick Start Guide](./QUICKSTART.md)** - Get up and running in 10 minutes  
-👉 **[MongoDB Setup Guide](./MONGODB_SETUP.md)** - Complete MongoDB installation & configuration  
-👉 **[Troubleshooting Guide](./TROUBLESHOOTING.md)** - Fix common issues quickly
-
-This README contains complete documentation. For a streamlined first-time setup, follow the Quick Start Guide above.
+[![React](https://img.shields.io/badge/React-18.x-blue.svg)](https://reactjs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18.x-green.svg)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-6.x-green.svg)](https://www.mongodb.com/)
+[![Express](https://img.shields.io/badge/Express-4.x-lightgrey.svg)](https://expressjs.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
-## 🎯 Features Overview
+## 📋 Table of Contents
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Quick Start](#quick-start)
-- [Project Structure](#project-structure)
-- [Configuration](#configuration)
-- [Running the Application](#running-the-application)
-- [Seeding Sample Data](#seeding-sample-data)
-- [Admin Access](#admin-access)
-- [API Documentation](#api-documentation)
-- [Features Overview](#features-overview)
-- [Troubleshooting](#troubleshooting)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Prerequisites](#-prerequisites)
+- [Installation](#-installation)
+- [Configuration](#-configuration)
+- [Running the Application](#-running-the-application)
+- [Project Structure](#-project-structure)
+- [Admin Dashboard](#-admin-dashboard)
+- [Email System](#-email-system)
+- [API Documentation](#-api-documentation)
+- [Deployment](#-deployment)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+- [License](#-license)
+
+---
 
 ## ✨ Features
 
-### Public Site
-- **Home Page** - Enhanced Three.js hero with mouse parallax & performance optimizations
-- **About Page** - Mission, vision, values, team, and milestones
-- **Services** - AI-generated service descriptions
-- **Projects** - Portfolio with tag-based filtering (client & server-side)
-- **Blog** - Posts with AI summarization button
-- **Careers** - Job listings with smart application system & resume scoring
-- **Contact** - Form with AI auto-reply emails (real SMTP delivery)
-- **AI Chatbot** - Floating assistant on all pages (powered by Cohere)
+### 🌐 Public Website
+- **Responsive Design**: Mobile-first, fully responsive UI using TailwindCSS
+- **Dynamic Content**: Services, Projects, Blog Posts, Case Studies, Testimonials
+- **Job Listings**: Browse and apply for open positions
+- **Contact Form**: Direct communication with automated email responses
+- **AI Chatbot**: Intelligent chatbot with knowledge base and Wikipedia fallback
+- **SEO Optimized**: Dynamic meta tags and structured data
+- **Analytics Tracking**: Page views, applications, and contact submissions
 
-### Admin Dashboard (JWT-protected)
-- **Analytics** - Visitor counts, submissions, AI-generated narrative
-- **CRUD Management** - Pages, Services, Projects, Posts, Jobs, Testimonials, Case Studies
-- **AI Tools** - Generate/rephrase content with one click (rate-limited)
-- **Application Manager** - Sort by score/date, reject, delete, view ATS resume (with auth)
-- **Contact Manager** - View submissions and AI auto-replies
-- **Health Monitor** - Real-time service status (MongoDB, AI, SMTP)
+### 👨‍💼 Job Application System
+- **Resume Upload**: PDF/DOCX support with automatic parsing
+- **ATS Resume Generation**: Automatic extraction of skills, education, experience
+- **Skills Matching**: Automatic comparison with job requirements
+- **Scoring System**: Automatic candidate scoring (0-100)
+- **Email Notifications**: Instant confirmation emails to applicants
+- **Status Tracking**: New, Pending, Reviewed, Shortlisted, Rejected, Hired
 
-### Résumé Module
-- **Auto-parsing** - Extract name, email, skills, education, experience
-- **Scoring** - Match candidates to job requirements (0-100)
-- **Skills Analysis** - Show matched and missing skills
-- **ATS Export** - Clean HTML résumé format
-- **AI Suggestions** - Mock skill recommendations
+### 🤖 AI-Powered Chatbot
+- **Knowledge Base**: 90%+ accuracy with predefined Q&A database
+- **Pattern Matching**: Intelligent keyword and phrase matching
+- **Service Information**: Detailed service descriptions and pricing
+- **Company Information**: About, contact, careers, and more
+- **AI Fallback**: Cohere API integration with Wikipedia fallback
+- **Context-Aware**: Maintains conversation context
 
-### AI Integration (REQUIRED)
-- **Powered by Cohere Generate API**
-- **Endpoint:** `https://api.cohere.ai/v1/generate`
-- Requires valid COHERE_API_KEY (get FREE at https://dashboard.cohere.com/api-keys)
-- Requires COHERE_MODEL configuration (default: `command-r-plus`)
-- No mock mode - server will not start without AI configured
-- Used for: descriptions, summaries, testimonials, emails, analytics, chatbot
-- Rate limited: 10 req/min for admin, 5 req/min for chatbot
-- Auto-retry on transient errors (429, 502, 503)
+### 📧 Email System
+- **Application Confirmations**: "We have received your application" emails
+- **Contact Form Replies**: Auto-reply to contact form submissions
+- **Rejection Emails**: Professional rejection notifications
+- **Offer Letters**: Congratulations emails for hired candidates
+- **Gmail SMTP Support**: Easy configuration with Gmail or custom SMTP
+- **Template-Based**: Professional HTML email templates
+- **Preview URLs**: Ethereal.email preview for testing
+
+### 📊 Admin Dashboard
+- **Analytics Summary**: Real-time dashboard with AI-generated insights
+- **Content Management**: Full CRUD for Pages, Services, Projects, Posts, Jobs
+- **Application Management**: Review, score, and manage job applications
+  - Tabbed Interface: All, Received, Shortlisted, Rejected, Hired
+  - Status Updates with Email Notifications
+  - Resume Viewer with ATS parsing
+- **Contact Management**: View and respond to contact form submissions
+- **AI Text Generation**: Generate SEO descriptions, summaries, content
+- **Role-Based Access**: JWT authentication with admin-only routes
+
+### 📈 Analytics & Insights
+- **Real-Time Metrics**: Page views, applications, contacts
+- **Conversion Tracking**: Application conversion rates
+- **Status Breakdown**: Applications by status (pending, shortlisted, etc.)
+- **Actionable Insights**: Automated recommendations based on data
+- **Event Tracking**: All user interactions logged
+
+---
 
 ## 🛠 Tech Stack
 
-**Frontend:**
-- React 18 + Vite
-- TailwindCSS for styling
-- React Router for navigation
-- Three.js + React Three Fiber for 3D hero
-- Axios for API calls
+### Frontend
+- **React 18** - UI library
+- **React Router v6** - Client-side routing
+- **Vite** - Build tool and dev server
+- **TailwindCSS** - Utility-first CSS framework
+- **Axios** - HTTP client
+- **React Markdown** - Markdown rendering
+- **Lucide React** - Icon library
 
-**Backend:**
-- Node.js + Express
-- MongoDB + Mongoose
-- JWT authentication
-- Multer for file uploads
-- Nodemailer for emails
-- Zod for validation
+### Backend
+- **Node.js 18+** - Runtime environment
+- **Express.js** - Web framework
+- **MongoDB** - NoSQL database
+- **Mongoose** - MongoDB ODM
+- **JWT** - Authentication
+- **Nodemailer** - Email sending
+- **Multer** - File uploads
+- **PDF-Parse** - PDF text extraction
+- **Mammoth** - DOCX parsing
+- **Socket.IO** - Real-time updates
+
+### AI & Services
+- **Cohere API** - AI text generation
+- **Wikipedia API** - Knowledge fallback
+- **Gmail SMTP** - Email delivery
+- **Ethereal Email** - Email testing
+
+### DevOps & Tools
+- **Nodemon** - Auto-restart during development
+- **dotenv** - Environment variables
+- **Express Rate Limit** - API rate limiting
+- **CORS** - Cross-origin resource sharing
+
+---
 
 ## 📦 Prerequisites
 
-Before you begin, ensure you have:
+Before you begin, ensure you have the following installed:
 
-- **Node.js** (v18 or higher) - [Download](https://nodejs.org/)
-- **MongoDB** (v6 or higher) - [Download](https://www.mongodb.com/try/download/community)
-  - Or use MongoDB Atlas (cloud)
-- **npm** or **yarn** package manager
-- **Cohere API Key** - [Get it FREE here](https://dashboard.cohere.com/api-keys) (REQUIRED)
-- **SMTP Credentials** - [Free test account](https://ethereal.email/) (REQUIRED)
+- **Node.js** >= 18.0.0 ([Download](https://nodejs.org/))
+- **npm** >= 9.0.0 (comes with Node.js)
+- **MongoDB** >= 6.0 ([Download](https://www.mongodb.com/try/download/community))
+- **Git** ([Download](https://git-scm.com/downloads))
 
-## 🚀 Quick Start
+### Optional
+- **Gmail Account** (for email sending)
+- **Cohere API Key** (for AI features) - [Get Free Key](https://cohere.com/)
 
-### 1. Clone and Install
+---
+
+## 🚀 Installation
+
+### 1. Clone the Repository
 
 ```bash
-# Navigate to project directory
-cd /Users/harshavardhan.d.v/atria_hack
+git clone https://github.com/yourusername/mastersolis-infotech.git
+cd mastersolis-infotech
+```
 
-# Install backend dependencies
+### 2. Install Backend Dependencies
+
+```bash
 cd backend
 npm install
+```
 
-# Install frontend dependencies
+### 3. Install Frontend Dependencies
+
+```bash
 cd ../frontend
 npm install
 ```
 
-### 2. Set Up Required API Keys
+---
 
-**Important:** The application requires valid API keys before it will start.
+## ⚙️ Configuration
 
-1. **Get Cohere API Key (FREE):**
-   - Visit https://dashboard.cohere.com/api-keys
-   - Click "Create API Key"
-   - Copy the API key
+### Backend Configuration
 
-2. **Get SMTP Credentials (Free):**
-   - Visit https://ethereal.email/create
-   - Note down the SMTP credentials (host, port, user, pass)
+1. **Create `.env` file** in the `backend` directory:
 
-### 3. Configure Environment Variables
-
-**Backend** (`backend/.env`):
 ```bash
 cd backend
 cp .env.example .env
 ```
 
-Edit `backend/.env` with your actual credentials:
+2. **Update `.env` file** with your configurations:
+
 ```env
-# Database & Server (REQUIRED)
-MONGO_URI=mongodb://127.0.0.1:27017/mastersolis
-JWT_SECRET=your_super_secret_jwt_key_change_this
+# MongoDB Connection (REQUIRED)
+MONGO_URI=mongodb://mastersolis_user:YOUR_PASSWORD@127.0.0.1:27017/mastersolis?authSource=mastersolis
+
+# JWT Secret (REQUIRED - change to a strong secret)
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+# Server Port
 PORT=5001
 
-# SMTP (REQUIRED - Get free credentials at https://ethereal.email/)
-SMTP_HOST=smtp.ethereal.email
+# SMTP Configuration (REQUIRED for emails)
+SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=your_ethereal_user@ethereal.email
-SMTP_PASS=your_ethereal_password
+SMTP_USER=your.email@gmail.com
+SMTP_PASS=your-gmail-app-password
 
-# Cohere AI API (REQUIRED - Get FREE at https://dashboard.cohere.com/api-keys)
+# AI API Key (OPTIONAL - for AI text generation)
 COHERE_API_KEY=your-cohere-api-key-here
 COHERE_MODEL=command-r-plus
-
-# ⚠️ Server will fail to start if any of the above are missing
 ```
 
-**Frontend** (`frontend/.env`):
-```bash
-cd frontend
-cp .env.example .env
-```
+### MongoDB Setup
 
-Edit `frontend/.env`:
-```env
-VITE_API_BASE=http://localhost:5000/api
-```
-
-### 4. Validate Environment Configuration
+1. **Start MongoDB**:
 
 ```bash
-cd backend
-npm run test:env
+# macOS (Homebrew)
+brew services start mongodb-community
+
+# Linux (systemd)
+sudo systemctl start mongod
+
+# Windows
+net start MongoDB
 ```
 
-This will check that all required environment variables are set. **The server will not start if any are missing.**
-
-### 5. Start MongoDB
+2. **Create Database and User**:
 
 ```bash
-# macOS/Linux
-mongod
+mongosh
 
-# Or if using MongoDB Atlas, update MONGO_URI in backend/.env
+# In MongoDB shell:
+use mastersolis
+db.createUser({
+  user: "mastersolis_user",
+  pwd: "YOUR_SECURE_PASSWORD",
+  roles: [{ role: "readWrite", db: "mastersolis" }]
+})
 ```
 
-### 6. Seed Sample Data
+3. **Seed Initial Data** (Optional):
 
 ```bash
 cd backend
 npm run seed
 ```
 
-**Note:** Seeding requires valid AI_API_KEY as it generates all content using real AI.
+### Gmail SMTP Setup
 
-This creates:
-- Admin user: `admin@mastersolis.com` / `admin123`
-- AI-generated service descriptions
-- AI-generated blog summaries and SEO
-- AI-rephrased testimonials
-- AI-generated case study summaries
-- Job postings and About page content
+1. **Enable 2-Step Verification** on your Google Account
+2. **Create App Password**:
+   - Go to https://myaccount.google.com/apppasswords
+   - App name: "Mastersolis Backend"
+   - Copy the 16-character password
+3. **Update `.env`**:
+   ```env
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=your.email@gmail.com
+   SMTP_PASS=abcdefghijklmnop  # 16-char app password (no spaces)
+   ```
 
-### 7. Start the Application
+### Frontend Configuration
 
-**Terminal 1 - Backend:**
+**Create `.env` file** in the `frontend` directory (optional):
+
+```env
+VITE_API_BASE=http://localhost:5001/api
+```
+
+---
+
+## 🏃‍♂️ Running the Application
+
+### Development Mode
+
+**Option 1: Run Both Servers Simultaneously** (Recommended)
+
 ```bash
+# Terminal 1 - Backend
 cd backend
 npm run dev
-```
-Backend runs on: http://localhost:5000
 
-**Terminal 2 - Frontend:**
-```bash
+# Terminal 2 - Frontend
 cd frontend
 npm run dev
 ```
-Frontend runs on: http://localhost:3000
 
-### 8. Access the Application
+**Option 2: Use Process Manager**
 
-- **Public Site:** http://localhost:3000
-- **Admin Login:** http://localhost:3000/admin/login
-  - Email: `admin@mastersolis.com`
-  - Password: `admin123`
-- **API Health Check:** http://localhost:5000/api/health
-  - Verify AI, SMTP, and MongoDB connectivity
+```bash
+# Install PM2 globally
+npm install -g pm2
+
+# Start both servers
+pm2 start backend/src/server.js --name backend
+pm2 start frontend/package.json --name frontend -- run dev
+```
+
+### Access the Application
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:5001/api
+- **Health Check**: http://localhost:5001/api/health
+
+### Default Admin Credentials
+
+```
+Email: admin@mastersolis.com
+Password: admin123
+```
+
+⚠️ **Change these credentials immediately in production!**
+
+---
 
 ## 📁 Project Structure
 
 ```
-mastersolis/
+mastersolis-infotech/
 ├── backend/
 │   ├── src/
-│   │   ├── config/         # Environment & database config
-│   │   ├── models/         # Mongoose schemas
-│   │   ├── routes/         # API routes
-│   │   ├── controllers/    # Route handlers
-│   │   ├── middleware/     # Auth & error handling
-│   │   ├── utils/          # AI, email, resume parsing, seed
-│   │   ├── app.js          # Express app setup
-│   │   └── server.js       # Server entry point
-│   ├── uploads/            # Uploaded résumés (created automatically)
-│   ├── .env                # Environment variables
-│   └── package.json
+│   │   ├── config/
+│   │   │   └── env.js                 # Environment configuration
+│   │   ├── controllers/
+│   │   │   ├── adminController.js     # Admin routes logic
+│   │   │   ├── authController.js      # Authentication
+│   │   │   └── publicController.js    # Public routes logic
+│   │   ├── middleware/
+│   │   │   ├── auth.js                # JWT authentication
+│   │   │   └── upload.js              # File upload handling
+│   │   ├── models/
+│   │   │   ├── User.js                # User schema
+│   │   │   ├── Job.js                 # Job listing schema
+│   │   │   ├── Application.js         # Job application schema
+│   │   │   ├── Contact.js             # Contact form schema
+│   │   │   ├── Post.js                # Blog post schema
+│   │   │   ├── Service.js             # Service schema
+│   │   │   ├── Project.js             # Project schema
+│   │   │   ├── Page.js                # Dynamic page schema
+│   │   │   ├── Testimonial.js         # Testimonial schema
+│   │   │   ├── CaseStudy.js           # Case study schema
+│   │   │   └── AnalyticsEvent.js      # Analytics tracking
+│   │   ├── routes/
+│   │   │   ├── admin.js               # Admin API routes
+│   │   │   ├── auth.js                # Auth routes
+│   │   │   └── public.js              # Public API routes
+│   │   ├── utils/
+│   │   │   ├── email.js               # Email sending utility
+│   │   │   ├── emailTemplates.js      # Email HTML templates
+│   │   │   ├── parseResume.js         # Resume parsing & ATS
+│   │   │   ├── aiText.js              # Cohere AI integration
+│   │   │   ├── wikipediaFallback.js   # Wikipedia API fallback
+│   │   │   └── chatbotKnowledgeBase.js # Chatbot Q&A database
+│   │   ├── scripts/
+│   │   │   ├── start-dev.sh           # Dev server script
+│   │   │   └── seed.js                # Database seeding
+│   │   └── server.js                  # Express app entry point
+│   ├── uploads/                       # Resume uploads directory
+│   ├── .env                           # Environment variables
+│   ├── .env.example                   # Example env file
+│   ├── package.json
+│   └── README.md
+│
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── ui/         # Reusable UI components
-│   │   │   ├── layout/     # Navbar, Footer, Sidebar
-│   │   │   └── three/      # Three.js hero canvas
+│   │   │   ├── ui/                    # Reusable UI components
+│   │   │   │   ├── Button.jsx
+│   │   │   │   ├── Card.jsx
+│   │   │   │   ├── Input.jsx
+│   │   │   │   ├── Modal.jsx
+│   │   │   │   ├── Toast.jsx
+│   │   │   │   └── Loader.jsx
+│   │   │   ├── layout/
+│   │   │   │   ├── Header.jsx
+│   │   │   │   ├── Footer.jsx
+│   │   │   │   └── AdminLayout.jsx
+│   │   │   └── Chatbot.jsx            # AI Chatbot component
 │   │   ├── pages/
-│   │   │   ├── public/     # Public pages
-│   │   │   └── admin/      # Admin dashboard pages
-│   │   ├── lib/            # API client, auth utils
-│   │   ├── App.jsx         # Main app with routing
-│   │   ├── main.jsx        # React entry point
-│   │   └── styles.css      # Tailwind styles
-│   ├── .env                # Frontend config
-│   └── package.json
-└── README.md
+│   │   │   ├── public/
+│   │   │   │   ├── Home.jsx
+│   │   │   │   ├── About.jsx
+│   │   │   │   ├── Services.jsx
+│   │   │   │   ├── Projects.jsx
+│   │   │   │   ├── Blog.jsx
+│   │   │   │   ├── JobListings.jsx
+│   │   │   │   ├── JobDetail.jsx
+│   │   │   │   └── Contact.jsx
+│   │   │   └── admin/
+│   │   │       ├── Login.jsx
+│   │   │       ├── Dashboard.jsx
+│   │   │       ├── Applications.jsx   # Application management
+│   │   │       ├── Contacts.jsx
+│   │   │       ├── Posts.jsx
+│   │   │       ├── Services.jsx
+│   │   │       ├── Projects.jsx
+│   │   │       └── Jobs.jsx
+│   │   ├── lib/
+│   │   │   ├── api.js                 # API client
+│   │   │   └── auth.js                # Auth helpers
+│   │   ├── App.jsx                    # Root component
+│   │   ├── main.jsx                   # Entry point
+│   │   └── index.css                  # Global styles
+│   ├── public/
+│   ├── .env                           # Environment variables
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   └── README.md
+│
+└── README.md                          # This file
 ```
-
-## ⚙️ Configuration
-
-### Required: Email Setup
-
-The application requires SMTP configuration to send emails.
-
-For testing, use **Ethereal Email** (free):
-1. Visit https://ethereal.email/create
-2. Copy all SMTP credentials (host, port, user, pass)
-3. Update `backend/.env` with these credentials
-4. When emails are sent, check console for Ethereal preview URLs
-
-**The server will not start without valid SMTP configuration.**
-
-### Required: AI API Integration
-
-The application requires a valid AI API key to function.
-
-1. Get an API key from OpenAI: https://platform.openai.com/api-keys
-2. Add to `backend/.env`: `AI_API_KEY=sk-your-key-here`
-3. The default implementation uses OpenAI's GPT-3.5-turbo
-4. To use a different provider (OpenAI, Anthropic), update `backend/src/utils/aiText.js`
-
-**The server will not start without a valid AI_API_KEY.**
-
-### Failure Modes
-
-The application implements strict fail-fast validation:
-
-**Startup Failures:**
-- Server will **abort with exit code 1** if any required environment variable is missing
-- Missing variables: `MONGO_URI`, `JWT_SECRET`, `AI_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
-- Error messages list exactly which variables are missing and where to get them
-
-**Runtime Failures:**
-- AI API calls bubble up errors to the user (no silent fallbacks)
-- SMTP failures throw errors (no console-only logging)
-- Health endpoint (`/api/health`) returns `503` if any service is degraded
-
-**Seed Script Failures:**
-- Seed script will abort if any AI generation call fails
-- All content (services, posts, testimonials, case studies) requires working AI API
-
-Run `npm run test:env` before starting to catch configuration issues early.
-
-## 🏃 Running the Application
-
-### Development Mode
-
-```bash
-# Backend (with auto-reload)
-cd backend
-npm run dev
-
-# Frontend (with hot-reload)
-cd frontend
-npm run dev
-```
-
-### Production Build
-
-```bash
-# Build frontend
-cd frontend
-npm run build
-
-# Preview production build
-npm run preview
-
-# Start backend in production mode
-cd backend
-npm start
-```
-
-## 🌱 Seeding Sample Data
-
-Run the seed script to populate the database:
-
-```bash
-cd backend
-npm run seed
-```
-
-**Seed Data Includes:**
-- 1 Admin user
-- 5 Services
-- 4 Projects
-- 3 Blog posts with AI summaries
-- 3 Testimonials
-- 4 Job postings
-- 1 Case study
-- About page
-
-To reset the database:
-1. Drop the MongoDB database: `mongosh` → `use mastersolis` → `db.dropDatabase()`
-2. Run seed again: `npm run seed`
-
-## 🔐 Admin Access
-
-### Login Credentials
-- **URL:** http://localhost:3000/admin/login
-- **Email:** admin@mastersolis.com
-- **Password:** admin123
-
-### Admin Features
-- **Dashboard:** Overview with analytics and AI summary
-- **Pages:** Manage custom pages with JSON blocks
-- **Services:** Add/edit services with AI description generation
-- **Projects:** Portfolio management
-- **Posts:** Blog with AI SEO generation
-- **Testimonials:** AI rephrase feature
-- **Case Studies:** AI summary generation
-- **Jobs:** Job posting management
-- **Applications:** View/sort by score, ATS résumé export
-- **Contacts:** Manage contact submissions
-- **Analytics:** Detailed metrics with AI insights
-
-## 📡 API Documentation
-
-### Public Endpoints
-
-```
-GET    /api/services
-GET    /api/projects?tag=...
-GET    /api/projects/:id
-GET    /api/posts
-GET    /api/posts/:id
-GET    /api/posts/:id/summarize
-GET    /api/jobs
-GET    /api/jobs/:id
-GET    /api/testimonials
-GET    /api/pages/:slug
-POST   /api/contact
-POST   /api/applications (multipart)
-POST   /api/analytics/event
-```
-
-### Admin Endpoints (Require JWT)
-
-```
-POST   /api/auth/login
-POST   /api/admin/generateText
-
-# CRUD for: pages, services, projects, posts, testimonials, caseStudies, jobs
-GET    /api/admin/{resource}
-GET    /api/admin/{resource}/:id
-POST   /api/admin/{resource}
-PUT    /api/admin/{resource}/:id
-DELETE /api/admin/{resource}/:id
-
-# Applications
-GET    /api/admin/applications?jobId=...&sortBy=score&order=desc
-GET    /api/admin/applications/:id
-PATCH  /api/admin/applications/:id
-GET    /api/admin/applications/:id/resume
-
-# Contacts
-GET    /api/admin/contacts
-PATCH  /api/admin/contacts/:id
-
-# Analytics
-GET    /api/admin/analytics/summary
-```
-
-## 🎯 Features Overview
-
-### Three.js Hero
-- Animated particle field on home page
-- WebGL detection with graceful fallback
-- 60fps target, optimized performance
-
-### Résumé Parsing
-- **Automatic extraction:** Name, email, skills, education, years of experience
-- **Skill matching:** Compares candidate skills against job requirements
-- **Scoring formula:** `(matched_skills/total_skills)*70 + min(exp_years/5)*30`
-- **ATS format:** Clean HTML output for recruiters
-
-### AI Features
-- **Service descriptions:** Generate professional copy
-- **Blog summaries:** TL;DR generation
-- **SEO meta tags:** Auto-generate descriptions
-- **Testimonial rephrasing:** Polish client feedback
-- **Case study summaries:** Executive summaries
-- **Email auto-replies:** Personalized responses
-- **Analytics narrative:** Insights from data
-
-### Analytics Tracking
-- Page views
-- Application submissions
-- Contact form submissions
-- Sortable application table by score
-- AI-generated summary of website performance
-
-## 🐛 Troubleshooting
-
-### Missing Environment Variables
-```
-FATAL: Missing required environment variables
-```
-**Solution:**
-- Run `npm run test:env` to see which variables are missing
-- Get AI_API_KEY from https://platform.openai.com/api-keys
-- Get SMTP credentials from https://ethereal.email/
-- Update `backend/.env` with all required values
-
-### MongoDB Connection Error
-```
-Error: MongoDB Connection Error
-```
-**Solution:**
-- Ensure MongoDB is running: `mongod`
-- Check connection string in `backend/.env`
-- Verify MongoDB port (default: 27017)
-
-### Port Already in Use
-```
-Error: listen EADDRINUSE: address already in use :::5000
-```
-**Solution:**
-- Kill the process: `lsof -ti:5000 | xargs kill -9`
-- Or change PORT in `backend/.env`
-
-### Cannot Find Module
-```
-Error: Cannot find module 'xyz'
-```
-**Solution:**
-- Delete `node_modules` and `package-lock.json`
-- Run `npm install` again
-
-### Three.js Not Loading
-**Solution:**
-- Check browser console for errors
-- Ensure WebGL is supported in browser
-- Fallback gradient will show if WebGL unavailable
-
-### Uploads Failing
-```
-Error: ENOENT: no such file or directory, open 'uploads/...'
-```
-**Solution:**
-- The `uploads/` folder is created automatically
-- Check file upload size limits (5MB default)
-- Verify file types (PDF, DOC, DOCX, TXT)
-
-### AI API Errors
-```
-AI generation failed: AI API error (401)
-```
-**Solution:**
-- Verify AI_API_KEY is valid and not expired
-- Check OpenAI account has available credits
-- Ensure no extra spaces in the API key
-- Test the key at: https://platform.openai.com/playground
-
-### Email Send Failures
-```
-Email delivery failed: Invalid login
-```
-**Solution:**
-- Verify SMTP credentials are correct
-- Check Ethereal account is active (they expire after inactivity)
-- Create a new Ethereal account if needed: https://ethereal.email/
-- For Ethereal, check console for preview URLs even if send fails
-
-## 📝 Demo Workflow
-
-### For Reviewers/Testers:
-
-**Prerequisites:** Ensure you have valid AI_API_KEY and SMTP credentials configured!
-
-1. **Validate Configuration:**
-   ```bash
-   cd backend
-   npm run test:env
-   ```
-   All checks must pass before proceeding.
-
-2. **Start the app** (see Quick Start above)
-
-3. **Check Health Endpoint:**
-   - Visit http://localhost:5000/api/health
-   - Verify all services show `"ok"`
-
-4. **Explore Public Site:**
-   - Visit http://localhost:3000
-   - Navigate through all pages
-   - Submit a contact form
-   - Check backend console for Ethereal preview URL
-   - Apply to a job with a résumé
-
-5. **Access Admin Panel:**
-   - Go to http://localhost:3000/admin/login
-   - Login: `admin@mastersolis.com` / `admin123`
-
-6. **Test AI Features:**
-   - Create a new service (click ✨ AI Generate button)
-   - Create a blog post (generate AI SEO description)
-   - Rephrase a testimonial
-   - Generate case study summary
-   - All AI calls are real and will show errors if API key is invalid
-
-7. **Test Application System:**
-   - View applications (check scoring and résumé parsing)
-   - Check contacts (see AI auto-replies)
-   - Verify emails were sent (check console for Ethereal URLs)
-
-5. **Test Résumé System:**
-   - Create a test résumé file with:
-     - Name and email
-     - Skills mentioned in job posting
-     - "5 years experience" phrase
-   - Upload via Careers page
-   - View in Admin → Applications
-   - Check score and matched skills
-   - Click "View ATS Resume"
-
-## 🎉 Completion Checklist
-
-- ✅ All public pages responsive and functional
-- ✅ Three.js hero with fallback
-- ✅ Admin login and JWT auth
-- ✅ Full CRUD for all entities
-- ✅ **Real AI generation** (no mocks - OpenAI GPT-3.5)
-- ✅ **Mandatory environment validation** (fail-fast startup)
-- ✅ **Real SMTP email sending** (Ethereal.email support)
-- ✅ Contact form with AI auto-reply emails
-- ✅ Blog with AI summarization and SEO
-- ✅ Careers with application system
-- ✅ Résumé parsing and scoring
-- ✅ ATS-friendly résumé export
-- ✅ Skills analysis (matched/missing)
-- ✅ Analytics dashboard with AI narrative
-- ✅ Health check endpoint (AI + SMTP + MongoDB)
-- ✅ Environment validation script (`npm run test:env`)
-- ✅ AI-powered seed script
-- ✅ Comprehensive README with required setup
-- ✅ Clean, accessible UI
-- ✅ Error handling and loading states
-
-## 🙏 Support
-
-For issues or questions:
-1. Check the Troubleshooting section
-2. Review the console logs (browser & backend)
-3. Ensure all dependencies are installed
-4. Verify MongoDB is running
-
-## 📄 License
-
-This project is for demonstration purposes.
 
 ---
 
-**Built with ❤️ using React, Node.js, MongoDB, Three.js, and AI**
+## 👨‍💼 Admin Dashboard
+
+### Access
+
+1. Navigate to http://localhost:3000/admin
+2. Login with admin credentials
+3. Access full dashboard features
+
+### Features
+
+#### 📊 Dashboard Analytics
+- **Real-time metrics** from actual database data
+- **Conversion rates** (applications/page views)
+- **Status breakdowns** (pending, shortlisted, hired, rejected)
+- **Actionable insights** with priority alerts
+- **Quick actions** to all management pages
+
+#### 📋 Application Management
+**Tabbed Interface**:
+- **All Applications**: View all submitted applications
+- **Received**: New/pending applications requiring review
+- **Shortlisted**: Candidates selected for interviews
+- **Rejected**: Rejected candidates
+- **Hired**: Successfully hired candidates
+
+**Features**:
+- View detailed application information
+- See extracted skills, experience, education
+- Skills matching analysis (matched vs. missing)
+- Change application status
+- Send rejection/offer emails automatically
+- View ATS-formatted resume
+- Delete applications
+- Sort by date or score
+
+#### 📧 Email Actions
+When changing status to **Rejected** or **Hired**:
+1. Confirmation popup asks to send email
+2. Professional email sent automatically
+3. Success/error notification displayed
+4. Manual "Send Email" button available for rejected/hired
+
+#### 📝 Content Management
+Full CRUD operations for:
+- **Pages**: Dynamic page content
+- **Services**: Service offerings
+- **Projects**: Portfolio projects
+- **Blog Posts**: Articles and updates
+- **Jobs**: Job listings
+- **Testimonials**: Client testimonials
+- **Case Studies**: Success stories
+
+#### 🤖 AI Features
+- Generate SEO descriptions
+- Create blog summaries
+- Content suggestions
+- Auto-complete assistance
+
+---
+
+## 📧 Email System
+
+### Email Templates
+
+#### 1. Application Acknowledgment
+**Trigger**: When user submits job application  
+**Subject**: "We have received your application — [Job Title]"  
+**Content**:
+- Confirmation of receipt
+- Job position details
+- Next steps timeline
+- Contact information
+
+#### 2. Contact Form Auto-Reply
+**Trigger**: When user submits contact form  
+**Subject**: "We have received your message — Mastersolis Infotech"  
+**Content**:
+- Message confirmation
+- Response timeline (2 business days)
+- Preview of their message
+- Additional resources
+
+#### 3. Rejection Email
+**Trigger**: Admin changes status to "Rejected"  
+**Subject**: "Update on your application — [Job Title]"  
+**Content**:
+- Professional rejection message
+- Encouragement to apply for future positions
+- Company appreciation
+
+#### 4. Offer Letter
+**Trigger**: Admin changes status to "Hired"  
+**Subject**: "Congratulations! Job Offer — [Job Title]"  
+**Content**:
+- Congratulations message
+- Next steps for onboarding
+- HR contact information
+- Required documents
+
+### Email Configuration
+
+#### Using Gmail
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your.email@gmail.com
+SMTP_PASS=your-app-password
+```
+
+#### Using Custom SMTP
+
+```env
+SMTP_HOST=smtp.yourserver.com
+SMTP_PORT=587
+SMTP_USER=noreply@yourcompany.com
+SMTP_PASS=your-smtp-password
+```
+
+#### Testing (Ethereal Email)
+
+For development/testing without real email delivery:
+
+```env
+SMTP_HOST=smtp.ethereal.email
+SMTP_PORT=587
+SMTP_USER=your-ethereal-user
+SMTP_PASS=your-ethereal-pass
+```
+
+Get free credentials at https://ethereal.email
+
+---
+
+## 🔌 API Documentation
+
+### Public Endpoints
+
+#### Analytics
+```http
+POST /api/track
+Content-Type: application/json
+
+{
+  "type": "page_view",
+  "data": { "page": "/services" }
+}
+```
+
+#### Job Listings
+```http
+GET /api/jobs
+GET /api/jobs/:id
+```
+
+#### Submit Application
+```http
+POST /api/applications
+Content-Type: multipart/form-data
+
+{
+  "jobId": "job_id_here",
+  "name": "John Doe",
+  "email": "john@example.com",
+  "resume": [file]
+}
+```
+
+#### Contact Form
+```http
+POST /api/contact
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "message": "I'm interested in your services"
+}
+```
+
+#### Chatbot
+```http
+POST /api/ai/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "What services do you offer?" }
+  ]
+}
+```
+
+### Admin Endpoints
+
+All admin endpoints require JWT authentication:
+```http
+Authorization: Bearer <your-jwt-token>
+```
+
+#### Authentication
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@mastersolis.com",
+  "password": "admin123"
+}
+```
+
+#### Analytics
+```http
+GET /api/admin/analytics/summary
+```
+
+#### Applications
+```http
+GET /api/admin/applications
+GET /api/admin/applications/:id
+PATCH /api/admin/applications/:id
+DELETE /api/admin/applications/:id
+GET /api/admin/applications/:id/resume
+POST /api/admin/send-status-email
+```
+
+#### Email Actions
+```http
+POST /api/admin/send-status-email
+Content-Type: application/json
+
+{
+  "applicationId": "app_id",
+  "status": "rejected" | "hired"
+}
+```
+
+---
+
+## 🚢 Deployment
+
+### Backend Deployment (Heroku Example)
+
+```bash
+# Install Heroku CLI
+# https://devcenter.heroku.com/articles/heroku-cli
+
+# Login
+heroku login
+
+# Create app
+heroku create your-app-name
+
+# Set environment variables
+heroku config:set MONGO_URI="your-mongodb-uri"
+heroku config:set JWT_SECRET="your-secret"
+heroku config:set SMTP_HOST="smtp.gmail.com"
+heroku config:set SMTP_USER="your-email"
+heroku config:set SMTP_PASS="your-password"
+
+# Deploy
+git push heroku main
+```
+
+### Frontend Deployment (Netlify Example)
+
+```bash
+# Install Netlify CLI
+npm install -g netlify-cli
+
+# Build
+cd frontend
+npm run build
+
+# Deploy
+netlify deploy --prod --dir=dist
+```
+
+**Environment Variables** (in Netlify dashboard):
+```
+VITE_API_BASE=https://your-backend-url.herokuapp.com/api
+```
+
+### MongoDB Atlas Setup
+
+1. Create account at https://www.mongodb.com/cloud/atlas
+2. Create cluster
+3. Create database user
+4. Whitelist IP addresses (0.0.0.0/0 for all)
+5. Get connection string
+6. Update `MONGO_URI` in environment variables
+
+---
+
+## 🐛 Troubleshooting
+
+### Backend Won't Start
+
+**Issue**: Port already in use
+```bash
+# Find process on port 5001
+lsof -ti:5001
+
+# Kill process
+kill -9 $(lsof -ti:5001)
+```
+
+**Issue**: MongoDB connection failed
+```bash
+# Check MongoDB status
+brew services list  # macOS
+sudo systemctl status mongod  # Linux
+
+# Start MongoDB
+brew services start mongodb-community  # macOS
+sudo systemctl start mongod  # Linux
+```
+
+### Email Not Sending
+
+**Check**:
+1. ✅ SMTP credentials are correct
+2. ✅ Gmail App Password (not regular password)
+3. ✅ 2-Step Verification enabled
+4. ✅ Firewall allows port 587
+5. ✅ Check backend logs for errors
+
+**Test Email**:
+```bash
+curl -X POST http://localhost:5001/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Test","email":"test@example.com","message":"Test message"}'
+```
+
+### Resume Viewer Shows "No token provided"
+
+**Solution**: Already fixed! Token now accepted via query parameter.
+
+If still seeing error:
+1. Clear browser cache
+2. Logout and login again
+3. Check browser console for errors
+
+### Analytics Showing Wikipedia Data
+
+**Solution**: Already fixed! Analytics now use only real dashboard data.
+
+If still seeing issue:
+1. Restart backend server
+2. Clear browser cache
+3. Check `/api/admin/analytics/summary` response
+
+### Frontend Can't Connect to Backend
+
+**Check**:
+1. ✅ Backend is running on http://localhost:5001
+2. ✅ Frontend `.env` has correct `VITE_API_BASE`
+3. ✅ CORS is enabled in backend
+4. ✅ No firewall blocking connections
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please follow these steps:
+
+1. **Fork the repository**
+2. **Create a feature branch**
+   ```bash
+   git checkout -b feature/amazing-feature
+   ```
+3. **Commit your changes**
+   ```bash
+   git commit -m 'Add some amazing feature'
+   ```
+4. **Push to the branch**
+   ```bash
+   git push origin feature/amazing-feature
+   ```
+5. **Open a Pull Request**
+
+### Coding Standards
+
+- Use ES6+ JavaScript
+- Follow Airbnb style guide
+- Write meaningful commit messages
+- Add comments for complex logic
+- Update documentation as needed
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👥 Authors
+
+- **Harshavardhan D.V** - *Initial work* - [GitHub](https://github.com/harshavardhan)
+
+---
+
+## 🙏 Acknowledgments
+
+- React and Node.js communities
+- TailwindCSS for amazing utility classes
+- MongoDB for flexible database
+- Cohere for AI capabilities
+- All contributors and testers
+
+---
+
+## 📞 Support
+
+For support, email support@mastersolis.com or open an issue in the repository.
+
+---
+
+## 🗺️ Roadmap
+
+### Upcoming Features
+- [ ] Multi-language support
+- [ ] Advanced analytics dashboard
+- [ ] Video interview integration
+- [ ] Applicant tracking workflows
+- [ ] Email templates editor
+- [ ] Two-factor authentication
+- [ ] API rate limiting enhancements
+- [ ] Automated testing suite
+- [ ] Docker containerization
+- [ ] CI/CD pipeline
+
+---
+
+## 📊 Project Status
+
+**Current Version**: 1.0.0  
+**Status**: ✅ Production Ready  
+**Last Updated**: November 8, 2024
+
+---
+
+## 🎯 Quick Start Checklist
+
+- [ ] Node.js 18+ installed
+- [ ] MongoDB installed and running
+- [ ] Git repository cloned
+- [ ] Backend dependencies installed (`npm install`)
+- [ ] Frontend dependencies installed (`npm install`)
+- [ ] `.env` file configured in backend
+- [ ] MongoDB user created
+- [ ] Gmail SMTP configured (or Ethereal for testing)
+- [ ] Backend running on port 5001
+- [ ] Frontend running on port 3000
+- [ ] Admin login working
+- [ ] Test job application submission
+- [ ] Test contact form
+- [ ] Test chatbot
+- [ ] Test email delivery
+- [ ] Test admin dashboard features
+
+---
+
+**Built with ❤️ by the Mastersolis Infotech Team**

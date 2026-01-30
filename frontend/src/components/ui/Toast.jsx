@@ -2,11 +2,14 @@ import { useEffect } from 'react';
 
 export const Toast = ({ message, type = 'info', onClose, duration = 6000 }) => {
   useEffect(() => {
-    if (duration) {
-      const timer = setTimeout(onClose, duration);
+    // Ensure minimum duration of 2 seconds for error messages
+    const minDuration = type === 'error' ? Math.max(duration, 2000) : duration;
+    
+    if (minDuration) {
+      const timer = setTimeout(onClose, minDuration);
       return () => clearTimeout(timer);
     }
-  }, [duration, onClose]);
+  }, [duration, onClose, type]);
 
   const types = {
     success: 'bg-green-500',

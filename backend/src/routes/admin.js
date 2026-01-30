@@ -19,6 +19,7 @@ import {
   deleteContact,
   getAnalyticsSummary,
   resendEmail,
+  sendStatusEmail,
 } from '../controllers/adminController.js';
 import { authMiddleware } from '../middleware/auth.js';
 
@@ -105,5 +106,8 @@ router.get('/analytics/summary', getAnalyticsSummary);
 
 // Email resend (admin only)
 router.post('/resend-email', resendEmail);
+
+// Send status-based email (rejection/hired)
+router.post('/send-status-email', sendStatusEmail);
 
 export default router;

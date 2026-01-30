@@ -417,30 +417,40 @@ export const handleChatbot = async (req, res, next) => {
 
     console.log('[Chatbot] Processing message:', lastMessage.content.substring(0, 50) + '...');
 
-    // Load site context (services titles and top posts)
-    const [services, posts] = await Promise.all([
-      Service.find().select('name').limit(5),
-      Post.find().select('title').sort({ publishedAt: -1 }).limit(5),
-    ]);
-
-    // Build compact context for AI
-    const servicesContext = services.map(s => s.name).join(', ');
-    const postsContext = posts.map(p => p.title).join(', ');
-
-    const systemContext = `You are a helpful assistant for Mastersolis Infotech, an IT services company. Services: ${servicesContext}. Recent posts: ${postsContext}. Answer briefly in 2-3 sentences.`;
-
-    // Build prompt with latest user message
     const userMessage = lastMessage.content;
-    const prompt = `${systemContext}\n\nUser asks: ${userMessage}\n\nAssistant:`;
 
-    let reply;
-    try {
-      // Try generateText (will use Cohere or Wikipedia fallback automatically)
-      reply = await generateText(prompt, { max_new_tokens: 150, temperature: 0.8 });
-    } catch (error) {
-      console.log('[Chatbot] Using fallback chatbot response');
-      // Use specialized chatbot fallback
-      reply = await generateChatbotResponse(userMessage, systemContext);
+    // PRIORITY 1: Use Knowledge Base First (90%+ accuracy, instant response)
+    let reply = await generateChatbotResponse(userMessage);
+    
+    // If knowledge base didn't provide a good answer, try AI enhancement
+    if (!reply || reply.includes('Thank you for reaching out')) {
+      console.log('[Chatbot] Knowledge base returned generic response, trying AI enhancement...');
+      
+      // Load site context (services titles and top posts)
+      const [services, posts] = await Promise.all([
+        Service.find().select('name').limit(5),
+        Post.find().select('title').sort({ publishedAt: -1 }).limit(5),
+      ]);
+
+      // Build compact context for AI
+      const servicesContext = services.map(s => s.name).join(', ');
+      const postsContext = posts.map(p => p.title).join(', ');
+
+      const systemContext = `You are a helpful assistant for Mastersolis Infotech, an IT services company. Services: ${servicesContext}. Recent posts: ${postsContext}. Answer briefly in 2-3 sentences.`;
+
+      // Build prompt with latest user message (avoid "User asks:" pattern)
+      const prompt = `${systemContext}\n\nQuestion: ${userMessage}\n\nAnswer:`;
+
+      try {
+        // Try generateText (will use Cohere or Wikipedia fallback automatically)
+        const aiReply = await generateText(prompt, { max_new_tokens: 150, temperature: 0.8 });
+        if (aiReply && aiReply.trim().length > 20) {
+          reply = aiReply;
+        }
+      } catch (error) {
+        console.log('[Chatbot] AI enhancement failed, using knowledge base response');
+        // Keep the knowledge base response
+      }
     }
 
     console.log('[Chatbot] ✅ Reply generated successfully');

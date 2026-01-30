@@ -16,6 +16,8 @@ export const AdminApplications = () => {
   const [order, setOrder] = useState('desc');
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const [activeTab, setActiveTab] = useState('all');
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   useEffect(() => {
     loadApplications();
@@ -44,10 +46,25 @@ export const AdminApplications = () => {
     }
   };
 
-  const handleStatusUpdate = async (appId, status) => {
+  const handleStatusUpdate = async (appId, status, sendEmail = false) => {
     try {
       await adminApi.updateApplicationStatus(appId, status);
-      setToast({ type: 'success', message: 'Status updated successfully' });
+      
+      // Send email if status is rejected or hired and sendEmail is true
+      if (sendEmail && (status === 'rejected' || status === 'hired')) {
+        try {
+          setSendingEmail(true);
+          const emailResponse = await adminApi.sendStatusEmail(appId, status);
+          setToast({ type: 'success', message: `Status updated and ${status === 'rejected' ? 'rejection' : 'congratulations'} email sent!` });
+        } catch (emailErr) {
+          setToast({ type: 'warning', message: 'Status updated but email failed to send' });
+        } finally {
+          setSendingEmail(false);
+        }
+      } else {
+        setToast({ type: 'success', message: 'Status updated successfully' });
+      }
+      
       loadApplications();
       if (selectedApp && selectedApp._id === appId) {
         setSelectedApp({ ...selectedApp, status });
@@ -85,17 +102,32 @@ export const AdminApplications = () => {
   const handleViewResume = (appId) => {
     // Include auth token in the request
     const token = localStorage.getItem('token');
-    const baseUrl = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
+    const baseUrl = import.meta.env.VITE_API_BASE || 'http://localhost:5001/api';
     window.open(`${baseUrl}/admin/applications/${appId}/resume?token=${token}`, '_blank');
   };
 
   const statusColors = {
+    new: 'bg-blue-100 text-blue-800',
     pending: 'bg-blue-100 text-blue-800',
     reviewed: 'bg-yellow-100 text-yellow-800',
     shortlisted: 'bg-green-100 text-green-800',
     rejected: 'bg-red-100 text-red-800',
     hired: 'bg-purple-100 text-purple-800',
   };
+
+  const tabs = [
+    { id: 'all', label: 'All Applications', count: applications.length },
+    { id: 'received', label: 'Received', count: applications.filter(a => ['new', 'pending'].includes(a.status)).length },
+    { id: 'shortlisted', label: 'Shortlisted', count: applications.filter(a => a.status === 'shortlisted').length },
+    { id: 'rejected', label: 'Rejected', count: applications.filter(a => a.status === 'rejected').length },
+    { id: 'hired', label: 'Hired', count: applications.filter(a => a.status === 'hired').length },
+  ];
+
+  const filteredApplications = applications.filter(app => {
+    if (activeTab === 'all') return true;
+    if (activeTab === 'received') return ['new', 'pending'].includes(app.status);
+    return app.status === activeTab;
+  });
 
   if (loading) {
     return (
@@ -129,13 +161,39 @@ export const AdminApplications = () => {
         </div>
       </div>
 
-      {applications.length === 0 ? (
+      {/* Tabs */}
+      <div className="mb-6 border-b border-gray-200">
+        <nav className="flex gap-8">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`pb-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                activeTab === tab.id
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              {tab.label}
+              <span className={`ml-2 px-2 py-1 rounded-full text-xs ${
+                activeTab === tab.id ? 'bg-primary-100 text-primary-600' : 'bg-gray-100 text-gray-600'
+              }`}>
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {filteredApplications.length === 0 ? (
         <Card>
-          <p className="text-center text-gray-500">No applications yet</p>
+          <p className="text-center text-gray-500">
+            {activeTab === 'all' ? 'No applications yet' : `No ${activeTab} applications`}
+          </p>
         </Card>
       ) : (
         <div className="space-y-4">
-          {applications.map((app) => (
+          {filteredApplications.map((app) => (
             <Card key={app._id} hover={false}>
               <div className="flex items-center justify-between">
                 <div className="flex-1">
@@ -249,11 +307,24 @@ export const AdminApplications = () => {
 
             <div>
               <h3 className="font-semibold text-gray-900 mb-2">Actions</h3>
-              <div className="flex gap-2 mb-4">
+              <div className="space-y-3 mb-4">
                 <select
                   value={selectedApp.status}
-                  onChange={(e) => handleStatusUpdate(selectedApp._id, e.target.value)}
-                  className="input-field flex-1"
+                  onChange={(e) => {
+                    const newStatus = e.target.value;
+                    if (newStatus === 'rejected' || newStatus === 'hired') {
+                      // Ask if they want to send email
+                      if (confirm(`Send ${newStatus === 'rejected' ? 'rejection' : 'congratulations'} email to ${selectedApp.name}?`)) {
+                        handleStatusUpdate(selectedApp._id, newStatus, true);
+                      } else {
+                        handleStatusUpdate(selectedApp._id, newStatus, false);
+                      }
+                    } else {
+                      handleStatusUpdate(selectedApp._id, newStatus, false);
+                    }
+                  }}
+                  className="input-field w-full"
+                  disabled={sendingEmail}
                 >
                   <option value="pending">Pending</option>
                   <option value="reviewed">Reviewed</option>
@@ -261,6 +332,29 @@ export const AdminApplications = () => {
                   <option value="rejected">Rejected</option>
                   <option value="hired">Hired</option>
                 </select>
+                {(selectedApp.status === 'rejected' || selectedApp.status === 'hired') && (
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        setSendingEmail(true);
+                        await adminApi.sendStatusEmail(selectedApp._id, selectedApp.status);
+                        setToast({ 
+                          type: 'success', 
+                          message: `${selectedApp.status === 'rejected' ? 'Rejection' : 'Congratulations'} email sent to ${selectedApp.name}` 
+                        });
+                      } catch (err) {
+                        setToast({ type: 'error', message: 'Failed to send email' });
+                      } finally {
+                        setSendingEmail(false);
+                      }
+                    }}
+                    disabled={sendingEmail}
+                    className="w-full"
+                  >
+                    {sendingEmail ? 'Sending...' : `📧 Send ${selectedApp.status === 'rejected' ? 'Rejection' : 'Offer'} Email`}
+                  </Button>
+                )}
               </div>
               
               <div className="flex gap-3">
